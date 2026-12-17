@@ -1,0 +1,292 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- usuários e sessão ----------
+
+model Usuario {
+  id             Int       @id @default(autoincrement())
+  login          String    @unique
+  nome           String
+  codFuncionario Int?      @map("cod_funcionario")
+  perfis         String[]
+  confLivre      Boolean   @default(false) @map("conf_livre")
+  ativo          Boolean   @default(true)
+  senhaHash      String?   @map("senha_hash")
+  trocarSenha    Boolean   @default(true) @map("trocar_senha")
+  criadoEm       DateTime  @default(now()) @map("criado_em")
+  ultimoLogin    DateTime? @map("ultimo_login")
+  sessoes        Sessao[]
+
+  @@map("usuarios")
+}
+
+model Sessao {
+  id        String   @id
+  usuarioId Int      @map("usuario_id")
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  criadaEm  DateTime @default(now()) @map("criada_em")
+  ultimoUso DateTime @default(now()) @map("ultimo_uso")
+
+  @@map("sessoes")
+}
+
+// ---------- espelho do Tecnicon ----------
+
+model Funcionario {
+  cod   Int     @id
+  nome  String
+  setor String  @default("")
+  ativo Boolean @default(true)
+
+  @@map("funcionarios")
+}
+
+model Maquina {
+  cod         Int     @id
+  nome        String
+  abreviatura String  @default("")
+  grupo       Int     @default(0)
+  ativo       Boolean @default(true)
+
+  @@map("maquinas")
+}
+
+model Peca {
+  cod          Int      @id
+  referencia   String   @default("")
+  descricao    String
+  saldo        Float
+  unidade      String
+  atualizadoEm DateTime @default(now()) @map("atualizado_em")
+
+  @@map("pecas")
+}
+
+/// Uma linha só (id = 'estado'): horários das últimas atualizações.
+model EstadoSync {
+  id                 String    @id
+  osAtualizadoEm     DateTime? @map("os_atualizado_em")
+  saldosAtualizadoEm DateTime? @map("saldos_atualizado_em")
+
+  @@map("estado_sync")
+}
+
+model OsAberta {
+  numero       Int      @id
+  cmaq         Int
+  maquina      String
+  data         String   @default("")
+  hora         String   @default("")
+  tarefa       String   @default("")
+  gravidade    String   @default("")
+  obs          String   @default("")
+  funcionario  String   @default("")
+  valor        Float    @default(0)
+  atualizadoEm DateTime @default(now()) @map("atualizado_em")
+  itens        OsItem[]
+
+  @@map("os_abertas")
+}
+
+model OsItem {
+  id         Int      @id @default(autoincrement())
+  osNumero   Int      @map("os_numero")
+  os         OsAberta @relation(fields: [osNumero], references: [numero], onDelete: Cascade)
+  ordem      Int
+  codigo     Int
+  produto    String
+  qtd        Float
+  func       String   @default("")
+  funcCod    Int?     @map("func_cod")
+  valorUnit  Float    @default(0) @map("valor_unit")
+  valorTotal Float    @default(0) @map("valor_total")
+
+  @@index([osNumero])
+  @@map("os_itens")
+}
+
+// ---------- operação do app ----------
+
+model Pedido {
+  id                String    @id @default(cuid())
+  tipo              String // consumo | alteracao
+  dia               String
+  criadoEm          DateTime  @default(now()) @map("criado_em")
+  criadoPor         Int       @map("criado_por")
+  status            String // Aguardando | Processando | Lançado | Erro | Removido | Cancelado
+  carrinho          String? // id do envio (itens do mesmo carrinho)
+  funcCod           Int       @map("func_cod")
+  funcNome          String    @map("func_nome")
+  codigo            Int
+  produto           String
+  un                String
+  qtd               Float
+  destino           String // maquina | 1001 | 1002 | 1006
+  obs               String    @default("")
+  maquinaCod        Int?      @map("maquina_cod")
+  maquinaNome       String?   @map("maquina_nome")
+  maquinaAbrev      String?   @map("maquina_abrev")
+  osRef             Int?      @map("os_ref")
+  mesmaOsDe         String?   @map("mesma_os_de")
+  atendimento       String?
+  manutencao        String?
+  gravidade         Int?
+  servico           Int?
+  osNumero          Int?      @map("os_numero")
+  ciof              Int?
+  cr                Int?
+  consumoSeq        Int?      @map("consumo_seq")
+  nf                String?
+  nfSequencial      String?   @map("nf_sequencial")
+  processadoEm      DateTime? @map("processado_em")
+  erro              String?
+  historico         Json      @default("[]")
+  alteracaoPendente Json?     @map("alteracao_pendente")
+  refId             String?   @map("ref_id")
+  qtdAnterior       Float?    @map("qtd_anterior")
+  qtdNova           Float?    @map("qtd_nova")
+  motivo            String?
+  versao            Int       @default(0)
+
+  @@index([dia])
+  @@index([status])
+  @@map("pedidos")
+}
+
+model Conferencia {
+  chave     String   @id
+  dia       String
+  os        Int
+  codigo    Int
+  produto   String
+  qtd       Float
+  porCod    Int      @map("por_cod")
+  porNome   String   @map("por_nome")
+  em        DateTime @default(now())
+  tipoToken String   @map("tipo_token")
+
+  @@index([dia])
+  @@map("conferencias")
+}
+
+model Fechamento {
+  dia         String    @id
+  status      String // Liberado | Concluído
+  liberadoEm  DateTime? @map("liberado_em")
+  liberadoPor Json?     @map("liberado_por")
+  os          Json      @default("[]")
+  resultado   Json?
+  concluidoEm DateTime? @map("concluido_em")
+  historico   Json      @default("[]")
+
+  @@map("fechamentos")
+}
+
+model Token {
+  dia          String   @id
+  token        String
+  porUsuario   Json     @default("{}") @map("por_usuario")
+  liberarAgora Boolean  @default(false) @map("liberar_agora")
+  geradoEm     DateTime @default(now()) @map("gerado_em")
+  geradoPor    String   @map("gerado_por")
+
+  @@map("tokens")
+}
+
+model TokenBloqueio {
+  usuarioId    Int       @id @map("usuario_id")
+  erros        Int       @default(0)
+  bloqueadoAte DateTime? @map("bloqueado_ate")
+
+  @@map("token_bloqueios")
+}
+
+/// Centro de Resultado por máquina (prioridade) ou por grupo de máquina.
+model CrMaquina {
+  id         Int  @id @default(autoincrement())
+  maquinaCod Int? @unique @map("maquina_cod")
+  grupo      Int? @unique
+  cr         Int
+
+  @@map("cr_maquina")
+}
+
+model ExecucaoRotina {
+  id      Int       @id @default(autoincrement())
+  rotina  String
+  inicio  DateTime  @default(now())
+  fim     DateTime?
+  status  String // Rodando | OK | Erro
+  resumo  String    @default("")
+  detalhes Json?
+  erros   Json?
+
+  @@index([rotina, inicio])
+  @@map("execucoes_rotina")
+}
+
+// ---------- dashboard ----------
+
+model NfSaidaMensal {
+  mes            String   @id
+  faturamento    Float
+  diasFaturados  Int      @map("dias_faturados")
+  diasNoMes      Int      @map("dias_no_mes")
+  diasCobertos   Int      @map("dias_cobertos")
+  extraidoEm     DateTime @map("extraido_em")
+
+  @@map("nf_saida_mensal")
+}
+
+model VendasVendedor {
+  mes         String
+  vendedorCod Int    @map("vendedor_cod")
+  vendedor    String
+  valor       Float
+
+  @@id([mes, vendedorCod])
+  @@map("vendas_vendedor")
+}
+
+model VendasSubgrupo {
+  mes         String
+  subgrupoCod Int     @map("subgrupo_cod")
+  subgrupo    String
+  maquina     Boolean
+  valor       Float
+
+  @@id([mes, subgrupoCod])
+  @@map("vendas_subgrupo")
+}
+
+model VendasItem {
+  mes        String
+  codLocacao Int    @map("cod_locacao")
+  valor      Float
+
+  @@id([mes, codLocacao])
+  @@map("vendas_itens")
+}
+
+model CapacidadeItem {
+  codEstoque       Int     @id @map("cod_estoque")
+  codLocacao       Int?    @map("cod_locacao")
+  item             String
+  categoriaTabela  String  @map("categoria_tabela")
+  subgrupoCod      Int     @map("subgrupo_cod")
+  subgrupo         String
+  qtdManutencao    Float   @default(0) @map("qtd_manutencao")
+  qtdParaLocacao   Float   @default(0) @map("qtd_para_locacao")
+  qtdEmLocacao     Float   @default(0) @map("qtd_em_locacao")
+  qtdTotal         Float   @default(0) @map("qtd_total")
+  valorMensal      Float   @map("valor_mensal")
+  capacidadeMensal Float   @default(0) @map("capacidade_mensal")
+
+  @@map("capacidade_itens")
+}
