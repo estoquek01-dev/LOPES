@@ -35,6 +35,7 @@ export interface PedidoV {
   atendimento?: string | null; manutencao?: string | null; gravidade?: number | null; servico?: number | null;
   osNumero?: number | null; nf?: string | null; erro?: string | null;
   historico?: HistoricoAlteracao[]; alteracaoPendente?: AlteracaoPendente | null;
+  refId?: string | null; qtdAnterior?: number | null; qtdNova?: number | null; motivo?: string | null;
 }
 
 /** Item ainda no carrinho (não gravado). */
