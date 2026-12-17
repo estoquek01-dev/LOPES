@@ -53,7 +53,7 @@ export async function seedBase(prisma: PrismaClient, opts: { adminPassword?: str
       await prisma.usuario.update({ where: { login: u.login }, data: dados });
       continue;
     }
-    const senhaHash = u.perfis.includes('admin') && opts.adminPassword ? await bcrypt.hash(opts.adminPassword, 12) : null;
+    const senhaHash = (u.perfis as readonly string[]).includes('admin') && opts.adminPassword ? await bcrypt.hash(opts.adminPassword, 12) : null;
     await prisma.usuario.create({ data: { login: u.login, ...dados, senhaHash, trocarSenha: true } });
   }
 
