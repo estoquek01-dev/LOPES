@@ -1,0 +1,30 @@
+# Uso: copie .env.example para .env, preencha e rode `docker compose up -d --build`.
+# Primeira vez: `docker compose run --rm web npx prisma db push` e `docker compose run --rm web npm run db:seed`.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: k3
+      POSTGRES_USER: k3
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      TZ: America/Sao_Paulo
+    volumes: [dbdata:/var/lib/postgresql/data]
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://k3:${POSTGRES_PASSWORD}@db:5432/k3
+    ports: ["3000:3000"]
+    depends_on: [db]
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["npm", "run", "worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://k3:${POSTGRES_PASSWORD}@db:5432/k3
+    depends_on: [db]
+volumes:
+  dbdata:

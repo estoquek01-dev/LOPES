@@ -1,4 +1,4 @@
-/* Copiado de referencia/dashboard-comercial/index.html (tema Dashboard Comercial, SPEC §2.2). As variáveis --font-*/--cds-* vinham do runtime do protótipo e são definidas aqui. */
+/* Copiado de referencia/dashboard-comercial/index.html (tema Dashboard Comercial, SPEC 2.2). As variáveis de fonte e tamanho vinham do runtime do protótipo e são definidas aqui. */
 html,body{margin:0;background:#0c5236}
 .k3-wrap{--font-anthropic-sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,'Times New Roman',serif;--cds-font-size-caption:12.5px;--cds-font-size-body:14px;--cds-font-size-heading:20px;--cds-font-size-title:24px;--cds-font-weight-medium:600;--cds-radius:0;min-height:100vh}
 .k3-wrap{--k3-bg:#0c5236;--k3-side:#093f29;--k3-card:#0f6142;--k3-line:rgba(255,255,255,.14);--k3-fg:#fff;--k3-muted:rgba(255,255,255,.72);--k3-lime:#b9ff5e;--k3-green:#14b552;--k3-blue:#2f6fe0;
