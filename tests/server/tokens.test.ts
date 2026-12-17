@@ -43,6 +43,15 @@ describe('tokens do dia', () => {
     expect(await validarToken(j, dia, geral, new Date(t0.getTime() + 10 * 60e3 + 1))).toEqual({ ok: true, tipo: 'geral' });
   });
 
+  it('tentativas em paralelo não furam o bloqueio: no máximo 5 avaliadas', async () => {
+    const adm = await u('taina.bloss'), j = await u('junior.muller');
+    const geral = await gerarTokenDia(adm, dia);
+    const errado = geral === '000000' ? '111111' : '000000';
+    const t0 = new Date('2026-12-17T21:15:00Z');
+    await Promise.all(Array.from({ length: 12 }, () => validarToken(j, dia, errado, t0)));
+    expect(await validarToken(j, dia, geral, t0)).toEqual({ ok: false, msg: 'Muitas tentativas com token errado. Tente de novo em 10 min.' });
+  });
+
   it('liberar conferência agora (só admin) liga a flag do dia', async () => {
     const adm = await u('taina.bloss');
     await setLiberarAgora(adm, dia, true);

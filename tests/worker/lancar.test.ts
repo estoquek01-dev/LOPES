@@ -133,4 +133,30 @@ describe('rotina Lançar fila', () => {
     expect(await prisma.osItem.count()).toBe(0);
     expect(r.resumo).toContain('Não foi possível ler os itens da OS 900');
   });
+
+  it('criarOS falha depois de salvar: não abre segunda OS na mesma rodada; demais pedidos da máquina esperam', async () => {
+    const e = await usuario('junior.muller');
+    tec.falhar.criarOS = (d) => { tec.abrirOS(7777, (d as { cmaq: number }).cmaq); return 'número da OS não lido'; };
+    await enviarCarrinho(e, [item({ codigo: 11, destino: 'maquina', maquinaCod: 190, ...nova }), item({ codigo: 22, destino: 'maquina', maquinaCod: 190 })], sp('10:00'));
+    await lancarFila(tec, prisma, sp('12:00'));
+    const ps = await prisma.pedido.findMany({ orderBy: { codigo: 'asc' } });
+    expect(ps.map((p) => [p.codigo, p.status, p.erro])).toEqual([[11, 'Erro', 'número da OS não lido'], [22, 'Aguardando', null]]);
+    expect([...tec.os.values()].filter((o) => o.cmaq === 190)).toHaveLength(1);
+    tec.falhar = {};
+    await lancarFila(tec, prisma, sp('15:00'));
+    expect(await prisma.pedido.findFirstOrThrow({ where: { codigo: 22 } })).toMatchObject({ status: 'Lançado', osNumero: 7777 });
+  });
+
+  it('alteração que falha: original volta a poder ser alterado e mostra o erro', async () => {
+    const e = await usuario('junior.muller');
+    const { ids } = await enviarCarrinho(e, [item({ destino: 'maquina', maquinaCod: 206, qtd: 3 })], sp('10:00'));
+    await lancarFila(tec, prisma, sp('12:00'));
+    const { alterarPedido } = await import('@/server/consumo');
+    await alterarPedido(e, ids[0], { qtdNova: 1, motivo: 'Devolução de peça' }, sp('13:00'));
+    tec.falhar.alterarProdutoOS = () => 'ainda não mapeada';
+    await lancarFila(tec, prisma, sp('15:00'));
+    expect(await prisma.pedido.findFirstOrThrow({ where: { tipo: 'alteracao' } })).toMatchObject({ status: 'Erro', erro: 'ainda não mapeada' });
+    expect(await prisma.pedido.findUniqueOrThrow({ where: { id: ids[0] } })).toMatchObject({ status: 'Lançado', qtd: 3, alteracaoPendente: null, erro: 'Alteração para 1 não aplicada: ainda não mapeada' });
+  });
 });
+

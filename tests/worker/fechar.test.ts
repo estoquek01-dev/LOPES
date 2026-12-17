@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/server/db';
 import { fecharConferidas } from '../../worker/rotinas/fechar';
 import { MockTecnicon } from '../../worker/tecnicon/mock';
@@ -68,4 +69,25 @@ describe('rotina Fechar OS conferidas', () => {
     expect((await prisma.fechamento.findUniqueOrThrow({ where: { dia } })).resultado).toEqual({ 777: { fechada: false, motivo: 'OS não está aberta no Tecnicon' } });
     expect(tec.chamadas.some((c) => c.startsWith('fechar'))).toBe(false);
   });
+
+  it('liberação durante o fechamento não se perde: fica Liberado e a próxima rodada fecha o resto', async () => {
+    await liberar([{ numero: 900, cmaq: 206, itens: [[85397, 2], [11, 1], [22, 0]] }]);
+    const fecharOrig = tec.fecharOS.bind(tec);
+    tec.fecharOS = async (n, f) => {
+      const atual = await prisma.fechamento.findUniqueOrThrow({ where: { dia } });
+      await prisma.fechamento.update({ where: { dia }, data: { liberadoEm: sp('18:50'), resultado: Prisma.DbNull, os: [...(atual.os as object[]), { numero: 901, cmaq: 190, maquina: 'M', itens: [{ codigo: 85397, produto: 'P', qtd: 1, confPor: 'M' }, { codigo: 85397, produto: 'P', qtd: 1, confPor: 'M' }] }] } });
+      tec.fecharOS = fecharOrig;
+      return fecharOrig(n, f);
+    };
+    await fecharConferidas(tec, prisma, sp('18:47'));
+    let f = await prisma.fechamento.findUniqueOrThrow({ where: { dia } });
+    expect(f.status).toBe('Liberado');
+    expect(f.resultado).toEqual({ 900: { fechada: true } });
+    await fecharConferidas(tec, prisma, sp('19:47'));
+    f = await prisma.fechamento.findUniqueOrThrow({ where: { dia } });
+    expect(f.status).toBe('Concluído');
+    expect(f.resultado).toEqual({ 900: { fechada: true }, 901: { fechada: true } });
+    expect(tec.os.get(901)!.status).toBe('F');
+  });
 });
+

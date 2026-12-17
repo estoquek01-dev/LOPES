@@ -40,10 +40,23 @@ export async function setLiberarAgora(admin: Usuario, dia: string, valor: boolea
 
 /** Valida no servidor o token de quem está conferindo (geral do dia ou pessoal). */
 export async function validarToken(u: Usuario, dia: string, token: string, agora: Date = new Date()): Promise<{ ok: true; tipo: 'geral' | 'pessoal' } | { ok: false; msg: string }> {
-  const bl = await prisma.tokenBloqueio.findUnique({ where: { usuarioId: u.id } });
-  if (bl?.bloqueadoAte && bl.bloqueadoAte > agora) {
-    const min = Math.max(1, Math.ceil((bl.bloqueadoAte.getTime() - agora.getTime()) / 60e3));
-    return { ok: false, msg: `Muitas tentativas com token errado. Tente de novo em ${min} min.` };
+  const bloqueado = async () => {
+    const bl = await prisma.tokenBloqueio.findUnique({ where: { usuarioId: u.id } });
+    const ate = bl?.bloqueadoAte && bl.bloqueadoAte > agora ? bl.bloqueadoAte : new Date(agora.getTime() + BLOQUEIO_MS);
+    const min = Math.max(1, Math.ceil((ate.getTime() - agora.getTime()) / 60e3));
+    return { ok: false as const, msg: `Muitas tentativas com token errado. Tente de novo em ${min} min.` };
+  };
+  // Conta a tentativa ANTES de avaliar, num UPDATE atômico: tentativas em paralelo não furam o limite.
+  await prisma.tokenBloqueio.upsert({ where: { usuarioId: u.id }, create: { usuarioId: u.id }, update: {} });
+  const [cont] = await prisma.$queryRaw<{ erros: number }[]>`
+    UPDATE token_bloqueios
+       SET erros = CASE WHEN bloqueado_ate IS NOT NULL AND bloqueado_ate <= ${agora} THEN 1 ELSE erros + 1 END,
+           bloqueado_ate = CASE WHEN bloqueado_ate IS NOT NULL AND bloqueado_ate <= ${agora} THEN NULL ELSE bloqueado_ate END
+     WHERE usuario_id = ${u.id} AND (bloqueado_ate IS NULL OR bloqueado_ate <= ${agora})
+     RETURNING erros`;
+  if (!cont || cont.erros > MAX_ERROS) {
+    if (cont) await prisma.tokenBloqueio.updateMany({ where: { usuarioId: u.id, bloqueadoAte: null }, data: { bloqueadoAte: new Date(agora.getTime() + BLOQUEIO_MS) } });
+    return bloqueado();
   }
   const t = await tokenDoDia(dia);
   const tk = String(token ?? '').trim();
@@ -54,15 +67,11 @@ export async function validarToken(u: Usuario, dia: string, token: string, agora
     else if (pessoal && tk === pessoal) tipo = 'pessoal';
   }
   if (tipo) {
-    await prisma.tokenBloqueio.upsert({ where: { usuarioId: u.id }, create: { usuarioId: u.id }, update: { erros: 0, bloqueadoAte: null } });
+    await prisma.tokenBloqueio.update({ where: { usuarioId: u.id }, data: { erros: 0, bloqueadoAte: null } });
     return { ok: true, tipo };
   }
-  const erros = (bl?.erros ?? 0) + 1;
-  const bloquear = erros >= MAX_ERROS;
-  await prisma.tokenBloqueio.upsert({
-    where: { usuarioId: u.id },
-    create: { usuarioId: u.id, erros: bloquear ? 0 : erros, bloqueadoAte: bloquear ? new Date(agora.getTime() + BLOQUEIO_MS) : null },
-    update: { erros: bloquear ? 0 : erros, bloqueadoAte: bloquear ? new Date(agora.getTime() + BLOQUEIO_MS) : null },
-  });
+  if (cont.erros >= MAX_ERROS) {
+    await prisma.tokenBloqueio.updateMany({ where: { usuarioId: u.id, bloqueadoAte: null }, data: { bloqueadoAte: new Date(agora.getTime() + BLOQUEIO_MS) } });
+  }
   return { ok: false, msg: MSG };
 }

@@ -42,17 +42,18 @@ npm run lint      # tsc --noEmit
 ## Produção (Docker)
 
 ```bash
-cp .env.example .env   # preencha POSTGRES_PASSWORD, SEED_ADMIN_PASSWORD e, quando for usar o Tecnicon real, as credenciais
+cp .env.example .env   # preencha POSTGRES_PASSWORD, SEED_ADMIN_PASSWORD, TECNICON_MODE=real e as credenciais do Tecnicon
 docker compose up -d --build
 docker compose run --rm web npx prisma db push
 docker compose run --rm web npm run db:seed
 ```
 
 Sirva o app atrás de HTTPS (o cookie de sessão é `Secure` em produção). Rode **um único** worker.
+Em produção o worker **não aceita** o Tecnicon simulado (ele gravaria NF e OS falsas): sem `TECNICON_MODE=real` ele para com uma mensagem no log.
 
 ## Ligar o Tecnicon real (com cuidado)
 
-1. `TECNICON_MODE=real` com `TECNICON_ALLOW_WRITES=false`: só as rotinas de leitura (estoque e dashboard) funcionam; lançar/fechar falham sem tocar no Tecnicon.
+1. `TECNICON_MODE=real` com `TECNICON_ALLOW_WRITES=false`: estoque, dashboard e a leitura das OS abertas funcionam; lançar e fechar não gravam nada e os pedidos ficam **Aguardando** (nada é perdido).
 2. Validar os seletores marcados "A VALIDAR" em `worker/tecnicon/playwright/seletores.ts` contra as telas reais e comparar os relatórios reais com os parsers (`tests/fixtures/` tem textos sintéticos).
 3. Cadastrar o CR de cada máquina/grupo em `/admin` (o SPEC não traz essa tabela).
 4. Só então `TECNICON_ALLOW_WRITES=true`.
@@ -61,6 +62,6 @@ Sirva o app atrás de HTTPS (o cookie de sessão é `Secure` em produção). Rod
 
 - Tabela máquina → CR (95 ou 107–126) não existe no SPEC: cadastrar em `/admin`.
 - Parsers validados só com textos sintéticos no formato do §7.5; conferir com relatórios reais.
-- Automação Playwright: caminhos do §7.3 implementados, seletores a validar; **alterar produto de OS e alterar consumo interno** ainda não automatizados (o pedido de alteração fica em Erro com essa mensagem).
+- Automação Playwright: caminhos do §7.3 implementados, seletores a validar; **alterar produto de OS e alterar consumo interno** ainda não automatizados (o pedido de alteração fica em Erro, e a retirada original mostra o motivo e volta a poder ser alterada).
 - §11: William assumido como cód. 38; Cleiton Rohr e Marcos Santos sem usuário até confirmação.
 - Resumo WhatsApp (opcional, §8.5) não implementado.

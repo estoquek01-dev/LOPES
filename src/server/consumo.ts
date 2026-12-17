@@ -4,7 +4,7 @@ import { prisma } from './db';
 import { exigirPerfil, HttpErro, tem } from './perm';
 import { validarToken, tokenDoDia } from './tokens';
 import { antes18, conferenciaAberta, hojeSP } from '@/lib/time';
-import { detalheDisponivel } from '@/lib/consumo/saldo';
+import { detalheDisponivel, qtdReservada } from '@/lib/consumo/saldo';
 import { aplicarAlteracao, resolverMaquina, validarItem } from '@/lib/consumo/pedido';
 import { itensComChave, jaLiberada, mesclarLiberacao, osParaLiberar, type Grupo } from '@/lib/consumo/conferencia';
 import { CRS, type FechamentoV, type ItemCarrinho, type OsAbertaV, type PedidoV } from '@/lib/consumo/tipos';
@@ -87,7 +87,7 @@ export async function estadoConsumo(u: Usuario, agora: Date = new Date()) {
   ]);
   const pendentes = pendentesDb.map(pedidoV);
   const reservado: Record<number, number> = {};
-  for (const p of pendentes) if (p.tipo === 'consumo') reservado[p.codigo] = Math.round(((reservado[p.codigo] ?? 0) + p.qtd) * 1000) / 1000;
+  for (const p of pendentes) { const q = qtdReservada(p); if (q) reservado[p.codigo] = Math.round(((reservado[p.codigo] ?? 0) + q) * 1000) / 1000; }
   const abrindoOS = pendentes
     .filter((p) => p.tipo === 'consumo' && p.destino === 'maquina' && p.dia === dia && !p.osRef && !p.osNumero && p.atendimento)
     .map((p) => ({ id: p.id, mesmaOsDe: p.mesmaOsDe, maquinaCod: p.maquinaCod, atendimento: p.atendimento, manutencao: p.manutencao, gravidade: p.gravidade, servico: p.servico, criadoEm: p.criadoEm }));
@@ -130,11 +130,11 @@ async function disponivelTx(tx: Tx, cod: number) {
   const [peca, itens, pend] = await Promise.all([
     tx.peca.findUnique({ where: { cod } }),
     tx.osItem.findMany({ where: { codigo: cod } }),
-    tx.pedido.findMany({ where: { codigo: cod, tipo: 'consumo', status: { in: PENDENTES } } }),
+    tx.pedido.findMany({ where: { codigo: cod, status: { in: PENDENTES } } }),
   ]);
   return {
     peca,
-    disponivel: detalheDisponivel({ saldos: { [cod]: peca?.saldo ?? 0 }, osAbertas: [{ itens: itens.map((i) => ({ ...i, func: i.func })) }], pedidos: pend.map((p) => ({ ...p, tipo: p.tipo as PedidoV['tipo'], status: p.status as PedidoV['status'] })), carrinho: [] }, cod).disponivel,
+    disponivel: detalheDisponivel({ saldos: { [cod]: peca?.saldo ?? 0 }, osAbertas: [{ itens: itens.map((i) => ({ ...i, func: i.func })) }], pedidos: pend.map((p) => ({ ...p, tipo: p.tipo as PedidoV['tipo'], status: p.status as PedidoV['status'], qtdAnterior: p.qtdAnterior == null ? null : Number(p.qtdAnterior), qtdNova: p.qtdNova == null ? null : Number(p.qtdNova) })), carrinho: [] }, cod).disponivel,
   };
 }
 

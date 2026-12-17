@@ -24,9 +24,13 @@ export async function fecharConferidas(tec: TecniconAdapter, prisma: PrismaClien
   const lista = (f.os as unknown as FechamentoOs[]) ?? [];
   const pend = await prisma.pedido.findMany({ where: { status: { in: ['Aguardando', 'Processando'] } } });
   const abertas = new Set((await tec.osAbertas()).map((o) => o.numero));
-  const resultado: Record<string, { fechada: boolean; motivo?: string }> = {};
+  type Res = Record<string, { fechada: boolean; motivo?: string }>;
+  const anterior = (f.resultado as Res | null) ?? {};
+  const resultado: Res = {};
 
   for (const o of lista) {
+    // já fechada numa rodada anterior desta mesma liberação
+    if (anterior[o.numero]?.fechada) { resultado[o.numero] = anterior[o.numero]; continue; }
     const pendente = pend.some((p) => (p.tipo === 'consumo' && p.destino === 'maquina' && (p.osRef === o.numero || p.osNumero === o.numero))
       || (p.tipo === 'alteracao' && p.osNumero === o.numero)
       || (p.tipo === 'consumo' && p.destino === 'maquina' && !p.osRef && !p.osNumero && p.maquinaCod === o.cmaq));
@@ -51,14 +55,25 @@ export async function fecharConferidas(tec: TecniconAdapter, prisma: PrismaClien
   }
 
   const fechadas = Object.keys(resultado).filter((k) => resultado[k].fechada).map(Number);
-  await prisma.$transaction([
-    prisma.fechamento.update({ where: { dia }, data: { status: 'Concluído', concluidoEm: agora, resultado: resultado as Prisma.InputJsonValue } }),
-    prisma.osItem.deleteMany({ where: { osNumero: { in: fechadas } } }),
-    prisma.osAberta.deleteMany({ where: { numero: { in: fechadas } } }),
-  ]);
+  const concluiu = await prisma.$transaction(async (tx) => {
+    // Alguém liberou mais OS enquanto esta rodada estava no Tecnicon? Então não conclui: guarda o
+    // resultado parcial e deixa Liberado para a próxima rodada fechar as novas.
+    const atual = await tx.fechamento.findUnique({ where: { dia } });
+    const mudou = !atual || atual.status !== 'Liberado' || atual.liberadoEm?.getTime() !== f.liberadoEm?.getTime();
+    const res = { ...((atual?.resultado as Res | null) ?? {}), ...resultado };
+    if (atual) {
+      await tx.fechamento.update({
+        where: { dia },
+        data: mudou ? { resultado: res as Prisma.InputJsonValue } : { status: 'Concluído', concluidoEm: agora, resultado: res as Prisma.InputJsonValue },
+      });
+    }
+    await tx.osItem.deleteMany({ where: { osNumero: { in: fechadas } } });
+    await tx.osAberta.deleteMany({ where: { numero: { in: fechadas } } });
+    return !mudou;
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
   const nao = Object.keys(resultado).filter((k) => !resultado[k].fechada);
   return {
     resumo: `${fechadas.length} OS fechada(s)${fechadas.length ? ': ' + fechadas.join(', ') : ''}.${nao.length ? ` Não fechadas: ${nao.map((k) => `${k} (${resultado[k].motivo})`).join(', ')}.` : ''}`,
-    detalhes: resultado,
+    detalhes: concluiu ? resultado : { ...resultado, _aviso: 'novas OS liberadas durante o fechamento; ficam para a próxima rodada' },
   };
 }

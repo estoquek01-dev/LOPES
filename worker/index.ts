@@ -6,15 +6,20 @@ import { PrismaClient } from '@prisma/client';
 import { AGENDA, type NomeRotina } from './agenda';
 import { executarRotina } from './execucao';
 import { rodar } from './rotinas';
-import { criarTecnicon } from './tecnicon/fabrica';
+import { criarTecnicon, politicaTecnicon } from './tecnicon/fabrica';
 
 const prisma = new PrismaClient();
-const modo = process.env.TECNICON_MODE === 'real' ? `real${process.env.TECNICON_ALLOW_WRITES === 'true' ? ' (com escrita)' : ' (somente leitura)'}` : 'simulado';
+let pol: ReturnType<typeof politicaTecnicon>;
+try { pol = politicaTecnicon(); } catch (e) {
+  console.error(`[worker] ${e instanceof Error ? e.message : e}`);
+  process.exit(1);
+}
+const modo = pol.modo === 'real' ? `real${pol.escrita ? ' (com escrita)' : ' (somente leitura: lançar/fechar não gravam)'}` : 'simulado';
 
 async function uma(nome: NomeRotina) {
   await executarRotina(prisma, nome, async () => {
-    const tec = await criarTecnicon();
-    try { return await rodar(nome, tec, prisma); } finally { await tec.encerrar(); }
+    const tec = await criarTecnicon(pol);
+    try { return await rodar(nome, tec, prisma, new Date(), { escrita: pol.escrita }); } finally { await tec.encerrar(); }
   });
   const ult = await prisma.execucaoRotina.findFirst({ where: { rotina: nome }, orderBy: { id: 'desc' } });
   console.log(`[worker] ${nome}: ${ult?.status} — ${ult?.resumo}`);

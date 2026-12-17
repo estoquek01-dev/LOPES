@@ -64,6 +64,7 @@ export class MockTecnicon implements TecniconAdapter {
     this.chamadas.push(`incluir:${numero}:${it.codigo}:${it.qtd}`);
   }
   async alterarProdutoOS(numero: number, codigo: number, qtdAnterior: number, qtdNova: number) {
+    this.talvezFalhe('alterarProdutoOS', numero, codigo);
     const o = this.os.get(numero);
     if (!o || o.status !== 'A') throw new ErroTecnicon(`OS ${numero} não está aberta`);
     const i = o.produtos.findIndex((p) => p.codigo === codigo && p.qtd === qtdAnterior);
@@ -81,6 +82,7 @@ export class MockTecnicon implements TecniconAdapter {
     return { nf, nfSequencial };
   }
   async alterarConsumoInterno(nfSequencial: string, codigo: number, qtdNova: number) {
+    this.talvezFalhe('alterarConsumoInterno', nfSequencial, codigo);
     const c = this.consumos.find((x) => x.nfSequencial === nfSequencial && x.d.item.codigo === codigo);
     if (!c) throw new ErroTecnicon(`Consumo ${nfSequencial} não encontrado`);
     c.qtd = qtdNova;

@@ -37,8 +37,12 @@ export async function lancarFila(tec: TecniconAdapter, prisma: PrismaClient, ago
     const abertasSet = new Set(abertas.map((o) => o.numero));
     const osDoPedido = new Map<string, number>(); // pedido que abriu OS → número
     const osDoCarrinho = new Map<string, number>(); // carrinho|máquina → número
+    // máquina cuja abertura de OS falhou nesta rodada: a OS pode ter sido salva mesmo assim, então
+    // os outros pedidos dela esperam a próxima rodada (que relê as OS abertas) — nunca duas OS (§9.4)
+    const maquinasEmEspera = new Set<number>();
 
     for (const p0 of fila) {
+      if (p0.tipo === 'consumo' && p0.destino === 'maquina' && maquinasEmEspera.has(p0.maquinaCod!)) continue;
       const claim = await prisma.pedido.updateMany({ where: { id: p0.id, status: 'Aguardando', versao: p0.versao }, data: { status: 'Processando', versao: { increment: 1 } } });
       if (!claim.count) continue;
       const p = { ...p0, status: 'Processando' };
@@ -56,7 +60,13 @@ export async function lancarFila(tec: TecniconAdapter, prisma: PrismaClient, ago
           if (!numero && p.carrinho) numero = osDoCarrinho.get(`${p.carrinho}|${cmaq}`);
           if (!numero) numero = osDaMaquina.get(cmaq); // nunca duas OS abertas para a mesma máquina
           if (!numero) {
-            numero = await tec.criarOS(await dadosNovaOS(prisma, p));
+            const dadosOS = await dadosNovaOS(prisma, p);
+            try {
+              numero = await tec.criarOS(dadosOS);
+            } catch (e) {
+              maquinasEmEspera.add(cmaq);
+              throw e;
+            }
             abertasSet.add(numero);
             osDaMaquina.set(cmaq, numero);
           }
@@ -76,6 +86,13 @@ export async function lancarFila(tec: TecniconAdapter, prisma: PrismaClient, ago
       } catch (e) {
         erros++;
         await prisma.pedido.update({ where: { id: p.id }, data: { status: 'Erro', erro: curto(e), processadoEm: agora, versao: { increment: 1 } } });
+        if (p.tipo === 'alteracao' && p.refId) {
+          // a alteração não entrou: o original volta a poder ser alterado e mostra o motivo
+          await prisma.pedido.updateMany({
+            where: { id: p.refId, status: 'Lançado' },
+            data: { alteracaoPendente: Prisma.DbNull, erro: `Alteração para ${Number(p.qtdNova)} não aplicada: ${curto(e)}`.slice(0, 200), versao: { increment: 1 } },
+          });
+        }
       }
     }
   }
@@ -120,7 +137,7 @@ async function aplicarAlteracao(tec: TecniconAdapter, prisma: PrismaClient, p: P
   }
   await prisma.pedido.update({
     where: { id: ref.id },
-    data: { qtd: qtdNova, status: qtdNova === 0 ? 'Removido' : 'Lançado', alteracaoPendente: Prisma.DbNull, versao: { increment: 1 } },
+    data: { qtd: qtdNova, status: qtdNova === 0 ? 'Removido' : 'Lançado', alteracaoPendente: Prisma.DbNull, erro: null, versao: { increment: 1 } },
   });
   return { osNumero };
 }

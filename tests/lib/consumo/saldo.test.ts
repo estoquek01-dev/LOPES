@@ -28,4 +28,13 @@ describe('saldo disponível', () => {
   it('arredonda a 3 casas', () => {
     expect(disponivel({ ...ctx, saldos: { 5: 0.3 }, osAbertas: [os(3, 1, [[5, 0.1]])], pedidos: [], carrinho: [{ codigo: 5, qtd: 0.1 }] }, 5)).toBe(0.1);
   });
+
+  it('alteração pendente reserva só o aumento (qtdNova − qtdAnterior)', () => {
+    const c = { saldos: { 7: 10 }, osAbertas: [], carrinho: [], pedidos: [
+      ped({ codigo: 7, tipo: 'alteracao', status: 'Aguardando', qtd: 5, qtdAnterior: 1, qtdNova: 5 }),
+      ped({ codigo: 7, tipo: 'alteracao', status: 'Processando', qtd: 0, qtdAnterior: 2, qtdNova: 0 }),
+      ped({ codigo: 7, tipo: 'alteracao', status: 'Lançado', qtd: 9, qtdAnterior: 0, qtdNova: 9 }),
+    ] };
+    expect(detalheDisponivel(c, 7)).toEqual({ base: 10, emOS: 0, reservado: 4, disponivel: 6 });
+  });
 });
