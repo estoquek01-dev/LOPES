@@ -87,7 +87,7 @@ export function DashboardApp() {
 
   const ok = status === 'ok' && d;
   const v = <T,>(fn: (x: DadosDashboard) => T, vazio: T | string = '—') => (ok ? fn(d!) : vazio);
-  const ini = d?.periodo.ini ?? per.ini ?? '', fim = d?.periodo.fim ?? per.fim ?? '';
+  const ini = per.ini ?? d?.periodo.ini ?? '', fim = per.fim ?? d?.periodo.fim ?? '';
   const periodoTexto = d ? (ini === fim ? rotuloMes(ini) : `${rotuloMes(ini)} a ${rotuloMes(fim)}`) : '—';
 
   return (
