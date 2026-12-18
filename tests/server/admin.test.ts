@@ -33,6 +33,7 @@ describe('admin', () => {
 
   it('CR por máquina ou grupo, só 95 ou 107–126', async () => {
     const a = await usuario('taina.bloss');
+    await prisma.crMaquina.deleteMany(); // o seed já grava os CR sugeridos por máquina
     await salvarCr(a, { maquinaCod: 206, cr: 107 });
     await salvarCr(a, { grupo: 2, cr: 119 });
     await salvarCr(a, { grupo: 2, cr: 115 });

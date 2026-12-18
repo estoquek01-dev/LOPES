@@ -27,6 +27,39 @@ describe('2304 Auxílio ao Inventário', () => {
     expect(r.itens[3]).toEqual({ cod: 120, referencia: '', descricao: 'GRAXA AZUL', qtd: 2.5, un: 'KG' });
     expect(r.itens[4].qtd).toBe(-1);
   });
+  describe('formato real', () => {
+    const txt = fx('2304-formato-real.txt');
+    it('lê referência/descrição mesmo desalinhadas, item sem referência e cabeçalho repetido; detecta o local', () => {
+      const r = parse2304(txt, { local: 3 });
+      expect(r.local).toBe(3);
+      expect(r.totalGeral).toBe(8);
+      expect(r.itens.map((i) => [i.cod, i.referencia, i.descricao, i.qtd, i.un])).toEqual([
+        [98001, 'FIXT001', 'PECA FICTICIA A', 0, 'UN'],
+        [98002, 'FIXT002', 'ITEM FICTICIO B', 5, 'UN'],
+        [98003, '', 'PECA FICTICIA SEM REFERENCIA', 2.5, 'KG'],
+        [98004, 'FIXT003', 'KIT FICTICIO C', 12, 'UN'],
+        [98005, 'FIXT004', 'ITEM FICTICIO COM ESPACOS', -1, 'PC'],
+        [98006, '', 'TUBO FICTICIO LONGO SEM REFERENCIA', 3, 'UN'],
+        [98007, 'FIXT-REFERENCIA-LONGA-00001', 'PECA FICTICIA D', 4, 'UN'],
+        [98008, 'FIXT005', 'PECA FICTICIA E', 0, 'UN'],
+      ]);
+    });
+    it('local diferente do pedido aborta', () => {
+      expect(() => parse2304(txt, { local: 16 })).toThrow(new RelatorioInvalido('2304', 'local 3 no relatório, esperado 16'));
+      expect(() => parse2304(txt, { local: 16 })).toThrow('Relatório 2304: local 3 no relatório, esperado 16');
+    });
+    it('faixa de locais aborta', () => {
+      expect(() => parse2304(txt.replace('LOCAL ESTOQUE: 3 A 3', 'LOCAL ESTOQUE: 3 A 5'))).toThrow('faixa de locais');
+    });
+    it('formato antigo (LOCAL: 16) confere; sem linha de local não dá para conferir', () => {
+      expect(parse2304(fx('2304-local16.txt'), { local: 16 }).local).toBe(16);
+      expect(() => parse2304(fx('2304-local16.txt'), { local: 3 })).toThrow(RelatorioInvalido);
+      const semLocal = txt.split('\n').filter((l) => !l.includes('LOCAL ESTOQUE')).join('\n');
+      const r = parse2304(semLocal, { local: 16 });
+      expect(r.local).toBeNull();
+      expect(r.itens).toHaveLength(8);
+    });
+  });
   it('divergência com TOTAL GERAL aborta', () => {
     expect(() => parse2304(fx('2304-divergente.txt'))).toThrow(RelatorioInvalido);
     expect(() => parse2304('')).toThrow('TOTAL GERAL não encontrado');
@@ -40,12 +73,28 @@ describe('175 Resumo NF Saída', () => {
     expect(r.totalGeral).toBe(313000.5);
     expect(resumo175PorMes(r.dias)).toEqual([{ mes: '2026-11', faturamento: 13000.5, diasFaturados: 2 }, { mes: '2026-12', faturamento: 300000, diasFaturados: 1 }]);
   });
+  it('formato real: cabeçalho por página, devolução sem V/P e dia só com devolução', () => {
+    const r = parse175(fx('175-formato-real.txt'));
+    expect(r.dias).toEqual([{ data: '2026-12-01', valor: 3800.5 }, { data: '2026-12-02', valor: 700 }, { data: '2026-12-03', valor: -1500 }]);
+    expect(r.totalGeral).toBe(3000.5);
+  });
   it('Σ TOTAL DO DIA ≠ TOTAL GERAL aborta', () => {
     expect(() => parse175(fx('175-divergente.txt'))).toThrow(RelatorioInvalido);
   });
 });
 
 describe('2620 Vendas por vendedor/subgrupo', () => {
+  it('formato real: MARCA, FAMILIA, vendedor repetido sob outra marca, linha só com quantidade, TOTAL GERAL sem dois-pontos', () => {
+    const r = parse2620(fx('2620-formato-real.txt'));
+    expect(r.linhas).toHaveLength(5);
+    expect(r.totalGeral).toBe(2100);
+    expect(r.porVendedor).toEqual([
+      { mes: '2026-12', vendedorCod: 901, vendedor: 'VENDEDOR EXEMPLO UM', valor: 980 },
+      { mes: '2026-12', vendedorCod: 902, vendedor: 'VENDEDOR EXEMPLO DOIS', valor: 1120 },
+    ]);
+    expect(r.porSubgrupo.map((x) => [x.subgrupoCod, x.valor])).toEqual([[11, 980], [12, 1120]]);
+    expect(r.linhas[2]).toMatchObject({ codLocacao: 66102, valor: -70 });
+  });
   it('lê linhas com vendedor, subgrupo, item e mês; devoluções negativas', () => {
     const r = parse2620(fx('2620.txt'));
     expect(r.linhas).toHaveLength(5);

@@ -1,7 +1,9 @@
 import { numBR, r2 } from '../numero';
 import { RelatorioInvalido } from './erro';
 
-const ABRE = /^(\d\d\/\d\d\/\d{4})\s+.*\s([VP])\s+(-?[\d.]+,\d\d)\s+\d+\s/;
+// Linha de nota: data + nº da NF no começo. Não exige tipo V/P: a devolução do relatório real vem sem TIPO e sem SER,
+// com valor negativo (diverge do §7.5, que descrevia só V/P).
+const ABRE = /^(\d\d\/\d\d\/\d{4})\s+\d+\s/;
 const DIA = /TOTAL DO DIA:\s+(-?[\d.]+,\d\d)/;
 const GERAL = /TOTAL GERAL:\s+(-?[\d.]+,\d\d)/;
 

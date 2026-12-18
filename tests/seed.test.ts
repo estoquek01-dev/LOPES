@@ -52,4 +52,15 @@ describe('seed', () => {
     expect(t.senhaHash).toBe('x');
     expect(await prisma.usuario.count()).toBe(11);
   });
+
+  it('grava o CR sugerido por máquina, sem sobrescrever o que o admin mudou e sem chutar dúvidas', async () => {
+    await seedBase(prisma, {});
+    const pta = await prisma.maquina.findFirstOrThrow({ where: { nome: 'PTA001 - ARTIC 16M DIESEL' } });
+    expect((await prisma.crMaquina.findUnique({ where: { maquinaCod: pta.cod } }))?.cr).toBe(109);
+    await prisma.crMaquina.update({ where: { maquinaCod: pta.cod }, data: { cr: 95 } });
+    await seedBase(prisma, {});
+    expect((await prisma.crMaquina.findUnique({ where: { maquinaCod: pta.cod } }))?.cr).toBe(95);
+    const duvida = await prisma.maquina.findFirstOrThrow({ where: { nome: 'PLATAFORMA ELEVATORIA' } });
+    expect(await prisma.crMaquina.findUnique({ where: { maquinaCod: duvida.cod } })).toBeNull();
+  });
 });

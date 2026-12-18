@@ -13,6 +13,7 @@
     "e2e": "playwright test --trace off",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
+    "cr:sugestao": "tsx scripts/cr-sugestao.ts",
     "seed:demo": "tsx prisma/seed-demo.ts"
   },
   "dependencies": {

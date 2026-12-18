@@ -39,6 +39,16 @@ npm run e2e       # Playwright: telas (Postgres k3_e2e, relógio fixo em 17/12/2
 npm run lint      # tsc --noEmit
 ```
 
+### Testes com os relatórios reais (opcional)
+
+Os textos reais são confidenciais e **não ficam no repositório**. Extraia os PDFs para arquivos `*.layout.txt` num diretório local e rode:
+
+```
+K3_REAL_DIR=/caminho/dos/textos npx vitest run tests/real
+```
+
+Sem a variável, esses testes são pulados.
+
 ## Produção (Docker)
 
 ```bash
@@ -60,8 +70,8 @@ Em produção o worker **não aceita** o Tecnicon simulado (ele gravaria NF e OS
 
 ## Pendências
 
-- Tabela máquina → CR (95 ou 107–126) não existe no SPEC: cadastrar em `/admin`.
-- Parsers validados só com textos sintéticos no formato do §7.5; conferir com relatórios reais.
+- CR por máquina: o seed grava o CR sugerido pelas regras do relatório de Centro de Resultado (`src/lib/consumo/cr-regras.ts`), sem sobrescrever o que o admin já cadastrou. Plataformas sem tamanho/combustível no nome (ex.: "PLATAFORMA ELEVATORIA", "PTA") ficam **sem CR** (a OS dá Erro "CR não mapeado") até o admin definir em `/admin`. `npm run cr:sugestao` lista a sugestão (CSV) e as dúvidas. O seed grava o CR **por máquina** (que prevalece sobre o CR por grupo em `/admin`) e só preenche máquinas que ainda não têm CR; as dúvidas (inclusive plataforma 16m elétrica, cujo CR 108 não tem máquinas) precisam ser resolvidas no admin.
+- Parsers 175, 2304 e 2620 ajustados ao texto real lido dos PDFs; falta confirmar que o texto copiado da tela do Tecnicon (textarea) tem o mesmo layout, e conferir um 2304 do local 16.
 - Automação Playwright: caminhos do §7.3 implementados, seletores a validar; **alterar produto de OS e alterar consumo interno** ainda não automatizados (o pedido de alteração fica em Erro, e a retirada original mostra o motivo e volta a poder ser alterada).
 - §11: William assumido como cód. 38; Cleiton Rohr e Marcos Santos sem usuário até confirmação.
 - Resumo WhatsApp (opcional, §8.5) não implementado.

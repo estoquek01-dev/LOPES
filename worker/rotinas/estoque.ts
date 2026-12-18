@@ -6,7 +6,7 @@ import { LOCAL_PECAS, type TecniconAdapter } from '../tecnicon/adapter';
 const ate5 = (l: number[]) => l.slice(0, 5).join(', ') + (l.length > 5 ? ` e mais ${l.length - 5}` : '');
 
 export async function verificarEstoque(tec: TecniconAdapter, prisma: PrismaClient, agora: Date = new Date()) {
-  const { itens } = parse2304(await tec.relatorio2304(LOCAL_PECAS, false));
+  const { itens } = parse2304(await tec.relatorio2304(LOCAL_PECAS, false), { local: LOCAL_PECAS });
   const antes = new Set((await prisma.peca.findMany({ select: { cod: true } })).map((p) => p.cod));
   const novos = new Set(itens.map((i) => i.cod));
   const entraram = itens.map((i) => i.cod).filter((c) => !antes.has(c));

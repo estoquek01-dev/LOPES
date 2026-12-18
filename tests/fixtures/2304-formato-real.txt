@@ -1,0 +1,31 @@
+K3 LOCADORA DE EXEMPLO LTDA           FILIAL: K3                                                                                 18/12/26 10:00 FOLHA:    1/2
+RELATORIO DE AUXILIO AO BALANÇO     -     DATA BALANÇO: 18/12/2026
+TODOS PRODUTOS           GRUPO: 0 A 99999999              SUBGRUPO: 0 A 99999999              MARCA: 0 A 99999999
+LOCALIZACAO: 0 A ZZZZZZZ                                           ORDENADO POR: LOCALIZACAO ESTOQUE:AMBOS
+LOCAL ESTOQUE: 3 A 3                     STATUS DO PRODUTO: TODOS
+________________________________________________________________________________________________________________________________________________________________
+  PRODUTO REFERENCIA                  DESCRICAO                                                 QT.EST.ATUAL              CONTAGEM   UN    LOCALIZACAO
+________________________________________________________________________________________________________________________________________________________________
+    98001 FIXT001                  PECA FICTICIA A                                                0,000  __________ UN
+
+    98002 FIXT002                     ITEM FICTICIO B                                             5,000  __________ UN
+
+    98003                                                  PECA FICTICIA SEM REFERENCIA           2,500  __________ KG
+
+    98004 FIXT003                 KIT FICTICIO C                                                 12,000  __________ UN    7
+
+    98005 FIXT004                   ITEM    FICTICIO   COM   ESPACOS                             -1,000  __________ PC
+
+    98006 TUBO FICTICIO LONGO SEM REFERENCIA                                                      3,000  __________ UN
+
+    98007 FIXT-REFERENCIA-LONGA-00001 PECA FICTICIA D                                             4,000  __________ UN
+
+K3 LOCADORA DE EXEMPLO LTDA           FILIAL: K3                                                                                 18/12/26 10:00 FOLHA:    2/2
+RELATORIO DE AUXILIO AO BALANÇO     -     DATA BALANÇO: 18/12/2026
+LOCAL ESTOQUE: 3 A 3                     STATUS DO PRODUTO: TODOS
+________________________________________________________________________________________________________________________________________________________________
+  PRODUTO REFERENCIA                  DESCRICAO                                                 QT.EST.ATUAL              CONTAGEM   UN    LOCALIZACAO
+________________________________________________________________________________________________________________________________________________________________
+    98008 FIXT005                PECA FICTICIA E                                                  0,000  __________ UN
+
+TOTAL GERAL: 8

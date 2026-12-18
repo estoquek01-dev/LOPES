@@ -23,7 +23,7 @@ export async function atualizarDashboard(tec: TecniconAdapter, prisma: PrismaCli
   const r2620 = parse2620(await tec.relatorio2620(ini, hoje));
   const locais = { 3: new Map<number, number>(), 14: new Map<number, number>(), 15: new Map<number, number>() };
   for (const local of [3, 14, 15] as const) {
-    for (const it of parse2304(await tec.relatorio2304(local, true)).itens) locais[local].set(it.cod, (locais[local].get(it.cod) ?? 0) + it.qtd);
+    for (const it of parse2304(await tec.relatorio2304(local, true), { local }).itens) locais[local].set(it.cod, (locais[local].get(it.cod) ?? 0) + it.qtd);
   }
 
   // 2. capacidade e top 15

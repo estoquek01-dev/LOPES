@@ -51,7 +51,7 @@ describe('rotina Lançar fila', () => {
     expect(ps.find((p) => p.codigo === 85397)!.osNumero).toBe(900);
     expect(tec.chamadas.filter((c) => c.startsWith('criarOS'))).toHaveLength(1);
     const os = tec.os.get(nOS)!;
-    expect(os.dados).toMatchObject({ cmaq: 190, cr: 119, tarefa: 48, urgencia: 2, gravidade: 1, tendencia: 1, funcCod: 32, obs: 'CORRETIVA INTERNA COMPACTADOR DE SOLO SP65' });
+    expect(os.dados).toMatchObject({ cmaq: 190, cr: 115, tarefa: 48, urgencia: 2, gravidade: 1, tendencia: 1, funcCod: 32, obs: 'CORRETIVA INTERNA COMPACTADOR DE SOLO SP65' });
     // OS abertas regravadas com itens completos
     const itens = await prisma.osItem.findMany({ where: { osNumero: nOS }, orderBy: { ordem: 'asc' } });
     expect(itens.map((i) => i.codigo)).toEqual([11, 22]);

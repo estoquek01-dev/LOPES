@@ -1,14 +1,13 @@
 /* Rotina "Lançar fila" (SPEC §8.2). */
 import { Prisma, type Pedido, type PrismaClient } from '@prisma/client';
 import { CRS } from '../../src/lib/consumo/tipos';
+import { crValidoParaOS } from '../../src/lib/consumo/cr-regras';
 import { exigirCiofPermitido, type DadosNovaOS, type TecniconAdapter } from '../tecnicon/adapter';
 import { regravarOsAbertas } from './os-abertas';
 
 export const ERRO_INTERROMPIDO = 'Interrompido durante o lançamento; conferir no Tecnicon';
 
-export function crValidoParaOS(cr: number) {
-  return cr === 95 || (cr >= 107 && cr <= 126);
-}
+export { crValidoParaOS } from '../../src/lib/consumo/cr-regras';
 
 /** Observação da OS: PTA usa a abreviatura, as outras máquinas o nome (§7.2). */
 export function obsDaOS(p: Pick<Pedido, 'manutencao' | 'atendimento' | 'maquinaNome' | 'maquinaAbrev' | 'obs'>) {

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import type { PrismaClient } from '@prisma/client';
+import { sugerirCr } from '../src/lib/consumo/cr-regras';
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
@@ -45,6 +46,21 @@ export function lerTabelaComercial() {
   });
 }
 
+/** Grava o CR sugerido só para máquinas sem registro por maquinaCod; dúvidas ficam sem CR. */
+export async function seedCr(prisma: PrismaClient) {
+  const existentes = new Set((await prisma.crMaquina.findMany({ where: { maquinaCod: { not: null } }, select: { maquinaCod: true } })).map((c) => c.maquinaCod));
+  const novos: { maquinaCod: number; cr: number }[] = [];
+  const duvidas: { cod: number; nome: string; motivo: string }[] = [];
+  for (const [cod, nome, , grupo] of lerRef().maquinas) {
+    const s = sugerirCr(nome, grupo);
+    if (s.cr == null) { duvidas.push({ cod, nome, motivo: s.duvida }); continue; }
+    if (!existentes.has(cod)) novos.push({ maquinaCod: cod, cr: s.cr });
+  }
+  if (novos.length) await prisma.crMaquina.createMany({ data: novos });
+  const comCr = await prisma.crMaquina.count({ where: { maquinaCod: { not: null } } });
+  return { gravados: novos.length, comCr, duvidas };
+}
+
 export async function seedBase(prisma: PrismaClient, opts: { adminPassword?: string }) {
   for (const u of USUARIOS_INICIAIS) {
     const existe = await prisma.usuario.findUnique({ where: { login: u.login } });
@@ -77,4 +93,5 @@ export async function seedBase(prisma: PrismaClient, opts: { adminPassword?: str
     });
   }
   await prisma.estadoSync.upsert({ where: { id: 'estado' }, create: { id: 'estado' }, update: {} });
+  return seedCr(prisma);
 }

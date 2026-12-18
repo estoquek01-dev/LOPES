@@ -1,0 +1,51 @@
+K3 LOCADORA DE EXEMPLO LTDA          FILIAL: K3                                                                                  18/12/26 10:00 FOLHA:     1/2
+VENDAS POR MARCA/VENDEDOR/SUB-GRUPO/FAMILIA/CLIENTE                                                PERIODO: 01/12/2026 A 18/12/2026
+MARCA: 0 A 99999999 CLASSIFICACAO: 0 A 99999999 CLIENTE: 0 A 999999999
+VENDEDOR: 0 A 99999999 FILIAL: 0 A 999 SUB-GRUPO: 0 A 99999999
+FAMILIA: 0 A 99999999
+________________________________________________________________________________________________________________________________________________________________
+CODIGO CLIENTE                          DATA       NF      CODIGO   REFERENCIA DESCRICAO                                      QTDE          VALOR      PRECO DIA
+________________________________________________________________________________________________________________________________________________________________
+MARCA: 1 MARCA UM
+VENDEDOR: 901 VENDEDOR EXEMPLO UM
+SUB-GRUPO: 11 SUBGRUPO EXEMPLO A
+FAMILIA: 21 FAMILIA EXEMPLO
+ 10001 CLIENTE ALFA LTDA                04/12/2026 90001 66101    REFX001     ITEM DE EXEMPLO A                             1,00         410,00
+ 10002 CLIENTE BETA SERVICOS QZ       09/12/2026 90002     66101    REFX001     ITEM DE EXEMPLO A                             1,00         260,00
+ 10003 CLIENTE GAMA                     10/12/2026 90003 66102    REFX002     ITEM DE EXEMPLO B                             1,00         -70,00
+                   TOTAL DA FAMILIA                                                                                           3,00         600,00
+
+                   TOTAL DO SUB-GRUPO                                                                                         3,00         600,00
+
+                   TOTAL DO VENDEDOR                                                                                          3,00         600,00
+
+VENDEDOR: 902 VENDEDOR EXEMPLO DOIS
+SUB-GRUPO: 12 SUBGRUPO EXEMPLO B
+FAMILIA: 22 OUTRA FAMILIA
+ 10001 CLIENTE ALFA LTDA                12/12/2026 90004 66103    REFY001     ITEM DE EXEMPLO C                             2,00       1.120,00
+                                                                              ITEM SO COM QUANTIDADE                       40,000
+                   TOTAL DA FAMILIA                                                                                           2,00       1.120,00
+
+                   TOTAL DO SUB-GRUPO                                                                                         2,00       1.120,00
+
+                   TOTAL DO VENDEDOR                                                                                          2,00       1.120,00
+
+                   TOTAL DA MARCA                                                                                              5,0       1.720,00
+
+K3 LOCADORA DE EXEMPLO LTDA          FILIAL: K3                                                                                  18/12/26 10:00 FOLHA:     2/2
+VENDAS POR MARCA/VENDEDOR/SUB-GRUPO/FAMILIA/CLIENTE                                                PERIODO: 01/12/2026 A 18/12/2026
+VENDEDOR: 0 A 99999999 FILIAL: 0 A 999 SUB-GRUPO: 0 A 99999999
+MARCA: 2 MARCA DOIS
+VENDEDOR: 901 VENDEDOR EXEMPLO UM
+SUB-GRUPO: 11 SUBGRUPO EXEMPLO A
+FAMILIA: 23 FAMILIA TRES
+ 10002 CLIENTE BETA SERVICOS QZ       16/12/2026 90005 66101    REFX001     ITEM DE EXEMPLO A                             1,00         380,00
+                   TOTAL DA FAMILIA                                                                                           1,00         380,00
+
+                   TOTAL DO SUB-GRUPO                                                                                         1,00         380,00
+
+                   TOTAL DO VENDEDOR                                                                                          1,00         380,00
+
+                   TOTAL DA MARCA                                                                                              1,0         380,00
+
+                   TOTAL GERAL                                                                                                 6,0       2.100,00
