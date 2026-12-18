@@ -98,3 +98,26 @@ Formato real (o layout, nunca os dados): cabeçalho de página repetido (`K3 LOC
 - [ ] **Step 4:** rodar `K3_REAL_DIR=/tmp/k3-real npx vitest run tests/real` (nomes: os arquivos têm o prefixo do upload — ver `ls /tmp/k3-real`) e o suite sem a variável (o teste fica pulado).
 - [ ] **Step 5: README:** como rodar o teste com textos reais (fora do repo) e atualizar Pendências: CR por regra + lista de dúvidas; relatório real lido do PDF, falta confirmar o texto da tela do Tecnicon (textarea) e um 2304 do local 16.
 - [ ] **Step 6:** `npx tsc --noEmit` + `npx vitest run` completos. **Commit.**
+
+---
+
+## Adendo 2026-12-18 (respostas do usuário + 2304 do local 16)
+
+Decisões do usuário: **plataformas elétricas de 16 m → CR 126**; **todas as outras dúvidas → CR 95**. Leitura do 2304 real do local 16: o parser atual lê sem erro (itens = TOTAL GERAL, local 16 detectado), mas o PDF veio com `ESTOQUE:AMBOS`, ou seja, ~95% das linhas com saldo 0; a automação pede "Positivo", mas o `selectOption` falha em silêncio (`.catch(() => {})`), e aí a tela de consumo listaria milhares de peças sem saldo.
+
+### Task 5: CRs decididos pelo usuário
+
+**Files:** `src/lib/consumo/cr-regras.ts`, `tests/lib/consumo/cr-regras.test.ts`, `tests/seed.test.ts`, README.
+
+- [ ] **Step 1: testes:** (`GEINE ELETRICA 16 METROS`,1)→126; (`PLATAFORMA GENIE 16M`,1)→126; (`PLATAFORMA ART. GENIE 16M`,1)→126; (`PLATAFORMA ELEVATORIA`,5)→95; (`PLATAFORMA`,5)→95; (`PTA`,5)→95; (`PTA011`,5)→95; (`GERAL PTAs`,5)→95. Teste de todas as máquinas do `ref.json`: nenhuma dúvida; todas com `crValidoParaOS`. A regra/motivo dessas entradas diz "decisão do usuário (18/12/2026)".
+- [ ] **Step 2:** falhar; **Step 3:** implementar: `16|ELETRICA → 126`; plataforma sem altura ou sem combustível ou fora da tabela → 95 com regra `plataforma genérica: CR 95 (decisão do usuário)`. Manter o tipo `SugestaoCr` com dúvida (pode voltar a ser usado), mas nenhuma regra atual a produz. **Step 4:** passar.
+- [ ] **Step 5:** seed: o teste de "PLATAFORMA ELEVATORIA sem registro" passa a esperar CR 95; continua valendo "não sobrescreve o que o admin mudou". README Pendências: tirar as dúvidas de CR.
+
+### Task 6: Estoque de peças só com saldo positivo
+
+**Files:** `worker/rotinas/estoque.ts`, `worker/tecnicon/playwright/index.ts`, `tests/worker/estoque.test.ts`, `tests/fixtures/2304-formato-real.txt` só se precisar.
+
+- [ ] **Step 1: teste** em `estoque.test.ts`: relatório (sintético) com itens de saldo 0 e > 0 → `Peca` recebe só os de saldo > 0; uma peça que estava no banco e agora vem com 0 é removida (some da tela, como no relatório "Positivo"); `detalhes.itens` = nº de linhas do relatório e o resumo continua "N peças com saldo".
+- [ ] **Step 2:** falhar; **Step 3:** em `verificarEstoque`, depois do `parse2304` (validação pelo total segue sobre todas as linhas), filtrar `qtd > 0` antes de calcular entraram/saíram e gravar. **Step 4:** passar.
+- [ ] **Step 5:** em `playwright/index.ts` (linhas ~97–98), o `selectOption` de "Estoque = Positivo" e "Ordem = Código" não pode falhar em silêncio: trocar o `.catch(() => {})` por um aviso registrado no resumo/log da rotina **ou** deixar o erro subir — escolher: deixar subir com mensagem clara (`Parâmetro "Estoque" não encontrado na tela do 2304`), porque relatório com parâmetro errado não deve ser gravado. Ajustar o teste de automação local (`tests/worker/playwright-campos.test.ts`) se ele cobrir essa tela; se não cobrir, não criar infraestrutura nova.
+- [ ] **Step 6:** `npx tsc --noEmit`, `npx vitest run`, `K3_REAL_DIR=/tmp/k3-real npx vitest run tests/real` (agora com 4 arquivos 2304, inclusive o local 16).
