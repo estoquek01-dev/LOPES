@@ -61,6 +61,8 @@ docker compose run --rm web npm run db:seed
 Sirva o app atrás de HTTPS (o cookie de sessão é `Secure` em produção). Rode **um único** worker.
 Em produção o worker **não aceita** o Tecnicon simulado (ele gravaria NF e OS falsas): sem `TECNICON_MODE=real` ele para com uma mensagem no log.
 
+Ao atualizar uma instalação existente, rode `npm run db:seed` de novo (`docker compose run --rm web npm run db:seed`) para que as máquinas ainda sem CR recebam o novo CR. O CR por máquina prevalece sobre o CR por grupo cadastrado em `/admin`. A automação agora exige os campos "Estoque" e "Ordem dos Produtos" na tela do 2304 para o local 16 (seletores ainda a validar); nos locais do dashboard a ausência deles não aborta.
+
 ## Ligar o Tecnicon real (com cuidado)
 
 1. `TECNICON_MODE=real` com `TECNICON_ALLOW_WRITES=false`: estoque, dashboard e a leitura das OS abertas funcionam; lançar e fechar não gravam nada e os pedidos ficam **Aguardando** (nada é perdido).

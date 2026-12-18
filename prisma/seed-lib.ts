@@ -46,7 +46,7 @@ export function lerTabelaComercial() {
   });
 }
 
-/** Grava o CR sugerido só para máquinas sem registro por maquinaCod; dúvidas ficam sem CR. */
+/** Grava o CR sugerido só para máquinas sem registro por maquinaCod. Hoje toda máquina recebe CR; o tipo ainda suporta dúvidas (sem CR), mas nenhuma regra as produz. */
 export async function seedCr(prisma: PrismaClient) {
   const existentes = new Set((await prisma.crMaquina.findMany({ where: { maquinaCod: { not: null } }, select: { maquinaCod: true } })).map((c) => c.maquinaCod));
   const novos: { maquinaCod: number; cr: number }[] = [];

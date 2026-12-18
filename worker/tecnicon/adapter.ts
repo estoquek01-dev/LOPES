@@ -42,7 +42,7 @@ export interface TecniconAdapter {
 }
 
 export class ErroTecnicon extends Error {
-  constructor(msg: string) { super(msg); this.name = 'ErroTecnicon'; }
+  constructor(msg: string, opts?: { cause?: unknown }) { super(msg, opts); this.name = 'ErroTecnicon'; }
 }
 
 export function exigirCiofPermitido(ciof: number) {

@@ -75,15 +75,19 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     await busca.fill(codigo);
     await busca.press('Enter');
     await p.getByText(codigo).first().click();
-    await params(p);
-    await p.locator(BOTOES.imprimir).first().click();
-    await p.getByLabel('Tipo de Visualização').selectOption({ label: RELATORIO.tipoTexto }).catch(async () => {
-      await p.getByText(RELATORIO.tipoTexto, { exact: true }).first().click();
-    });
-    await p.locator(BOTOES.visualizar).first().click();
     let txt = '';
-    for (let i = 0; i < 12 && !/TOTAL GERAL/.test(txt); i++) { await p.waitForTimeout(2500); txt = await lerTextoRelatorio(p, RELATORIO.host); }
-    await p.locator(BOTOES.fechar).first().click().catch(() => {});
+    try {
+      await params(p);
+      await p.locator(BOTOES.imprimir).first().click();
+      await p.getByLabel('Tipo de Visualização').selectOption({ label: RELATORIO.tipoTexto }).catch(async () => {
+        await p.getByText(RELATORIO.tipoTexto, { exact: true }).first().click();
+      });
+      await p.locator(BOTOES.visualizar).first().click();
+      for (let i = 0; i < 12 && !/TOTAL GERAL/.test(txt); i++) { await p.waitForTimeout(2500); txt = await lerTextoRelatorio(p, RELATORIO.host); }
+    } finally {
+      // fecha o diálogo mesmo em erro, sem mascarar o erro original
+      await p.locator(BOTOES.fechar).first().click().catch(() => {});
+    }
     if (!txt) throw new ErroTecnicon(`Relatório ${codigo} veio vazio`);
     return txt;
   }
@@ -94,9 +98,19 @@ export class PlaywrightTecnicon implements TecniconAdapter {
       await this.campo('Local Final', local);
       const div = p.getByLabel('Dividir por Grupo/Subgrupo');
       if ((await div.isChecked()) !== dividirPorGrupo) await div.click();
-      // relatório com parâmetro errado não pode ser gravado: o erro sobe
-      await p.getByLabel('Estoque').selectOption({ label: 'Positivo' }).catch(() => { throw new ErroTecnicon('Parâmetro "Estoque" não encontrado na tela do 2304'); });
-      await p.getByLabel('Ordem dos Produtos').selectOption({ label: 'Código' }).catch(() => { throw new ErroTecnicon('Parâmetro "Ordem dos Produtos" não encontrado na tela do 2304'); });
+      // Local 16 (peças, dividirPorGrupo=false) grava estoque: parâmetro ausente aborta.
+      // Locais do dashboard (dividirPorGrupo=true) somam capacidade: linhas com saldo zero são inofensivas, então seguem sem abortar.
+      const estrito = !dividirPorGrupo;
+      const ajustar = async (rotulo: string, opcao: string) => {
+        try { await p.getByLabel(rotulo, { exact: true }).selectOption({ label: opcao }); }
+        catch (e) {
+          if (!estrito) return;
+          const msg = e instanceof Error ? e.message : String(e);
+          throw new ErroTecnicon(`Parâmetro "${rotulo}" não encontrado na tela do 2304: ${msg}`, { cause: e });
+        }
+      };
+      await ajustar('Estoque', 'Positivo');
+      await ajustar('Ordem dos Produtos', 'Código');
     });
   }
 

@@ -32,6 +32,7 @@ describe('rotina Verificar estoque de peças', () => {
     expect(pecas.map((p) => [p.cod, p.saldo])).toEqual([[600, 2], [85397, 7]]);
     expect(r.detalhes.itens).toBe(4);
     expect(r.detalhes.entraram).toEqual([600]);
+    expect(r.detalhes.sairam).toContain(11);
     expect(r.resumo).toMatch(/^2 peças com saldo\./);
   });
 });

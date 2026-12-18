@@ -53,7 +53,7 @@ describe('seed', () => {
     expect(await prisma.usuario.count()).toBe(11);
   });
 
-  it('grava o CR sugerido por máquina, sem sobrescrever o que o admin mudou e e dá 95 às plataformas genéricas', async () => {
+  it('grava o CR sugerido por máquina, sem sobrescrever o que o admin mudou e dá 95 às plataformas genéricas', async () => {
     await seedBase(prisma, {});
     const pta = await prisma.maquina.findFirstOrThrow({ where: { nome: 'PTA001 - ARTIC 16M DIESEL' } });
     expect((await prisma.crMaquina.findUnique({ where: { maquinaCod: pta.cod } }))?.cr).toBe(109);
