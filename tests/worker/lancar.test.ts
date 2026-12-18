@@ -62,7 +62,7 @@ describe('rotina Lançar fila', () => {
     const e = await usuario('junior.muller');
     tec.os.clear();
     await prisma.osAberta.deleteMany();
-    await prisma.crMaquina.create({ data: { maquinaCod: 206, cr: 107 } });
+    await prisma.crMaquina.upsert({ where: { maquinaCod: 206 }, create: { maquinaCod: 206, cr: 107 }, update: { cr: 107 } });
     await enviarCarrinho(e, [item({ destino: 'maquina', maquinaCod: 206, atendimento: 'Externo', manutencao: 'Preventiva', gravidade: 4, servico: 58, obs: 'cliente X' })], sp('10:00'));
     await lancarFila(tec, prisma, sp('12:00'));
     const os = [...tec.os.values()][0];

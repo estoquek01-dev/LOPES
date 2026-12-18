@@ -6,7 +6,9 @@ import { LOCAL_PECAS, type TecniconAdapter } from '../tecnicon/adapter';
 const ate5 = (l: number[]) => l.slice(0, 5).join(', ') + (l.length > 5 ? ` e mais ${l.length - 5}` : '');
 
 export async function verificarEstoque(tec: TecniconAdapter, prisma: PrismaClient, agora: Date = new Date()) {
-  const { itens } = parse2304(await tec.relatorio2304(LOCAL_PECAS, false), { local: LOCAL_PECAS });
+  const { itens: todos } = parse2304(await tec.relatorio2304(LOCAL_PECAS, false), { local: LOCAL_PECAS });
+  // o relatório pode trazer linhas com saldo 0 (parâmetro Estoque); a tela só lista peças com saldo
+  const itens = todos.filter((i) => i.qtd > 0);
   const antes = new Set((await prisma.peca.findMany({ select: { cod: true } })).map((p) => p.cod));
   const novos = new Set(itens.map((i) => i.cod));
   const entraram = itens.map((i) => i.cod).filter((c) => !antes.has(c));
@@ -20,9 +22,9 @@ export async function verificarEstoque(tec: TecniconAdapter, prisma: PrismaClien
     })),
     prisma.estadoSync.upsert({ where: { id: 'estado' }, create: { id: 'estado', saldosAtualizadoEm: agora }, update: { saldosAtualizadoEm: agora } }),
   ]);
-  const comSaldo = itens.filter((i) => i.qtd > 0).length;
+  const comSaldo = itens.length;
   return {
     resumo: `${comSaldo} peças com saldo.${entraram.length ? ` Entraram: ${ate5(entraram)}.` : ''}${sairam.length ? ` Saíram: ${ate5(sairam)}.` : ''}`,
-    detalhes: { itens: itens.length, entraram, sairam },
+    detalhes: { itens: todos.length, entraram, sairam },
   };
 }

@@ -94,8 +94,9 @@ export class PlaywrightTecnicon implements TecniconAdapter {
       await this.campo('Local Final', local);
       const div = p.getByLabel('Dividir por Grupo/Subgrupo');
       if ((await div.isChecked()) !== dividirPorGrupo) await div.click();
-      await p.getByLabel('Estoque').selectOption({ label: 'Positivo' }).catch(() => {});
-      await p.getByLabel('Ordem dos Produtos').selectOption({ label: 'Código' }).catch(() => {});
+      // relatório com parâmetro errado não pode ser gravado: o erro sobe
+      await p.getByLabel('Estoque').selectOption({ label: 'Positivo' }).catch(() => { throw new ErroTecnicon('Parâmetro "Estoque" não encontrado na tela do 2304'); });
+      await p.getByLabel('Ordem dos Produtos').selectOption({ label: 'Código' }).catch(() => { throw new ErroTecnicon('Parâmetro "Ordem dos Produtos" não encontrado na tela do 2304'); });
     });
   }
 
