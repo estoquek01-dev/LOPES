@@ -11,12 +11,15 @@ const casos: [string, number, number | null][] = [
   ['PTA020 - ARTIC 20M ELETRICA', 5, 125],
   ['PTA004 - ARTIC 15M ELETRICA', 5, 126],
   ['PTA049 - ARTIC 15M ELÉTRICA', 5, 126],
-  ['GEINE ELETRICA 16 METROS', 1, null],
+  ['GEINE ELETRICA 16 METROS', 1, 126],
   ['PTA HAUOLOTT 20 METROS', 2, 111],
-  ['PLATAFORMA GENIE 16M', 1, null],
-  ['PLATAFORMA ELEVATORIA', 5, null],
-  ['PTA', 5, null],
-  ['GERAL PTAs', 5, null],
+  ['PLATAFORMA GENIE 16M', 1, 126],
+  ['PLATAFORMA ART. GENIE 16M', 1, 126],
+  ['PLATAFORMA ELEVATORIA', 5, 95],
+  ['PLATAFORMA', 5, 95],
+  ['PTA', 5, 95],
+  ['PTA011', 5, 95],
+  ['GERAL PTAs', 5, 95],
   ['COMPACTADOR DE SOLO SP65', 2, 115],
   ['PLACA VIBRATÓRIA KAWASHIMA', 2, 115],
   ['ROMPEDOR 5 KG DEWALT', 1, 117],
@@ -39,23 +42,27 @@ const casos: [string, number, number | null][] = [
 ];
 
 describe('sugerirCr', () => {
-  it('plataforma 16m elétrica é dúvida (CR 108 sem máquinas)', () => {
-    const r = sugerirCr('PLATAFORMA GENIE 16M', 1);
-    expect('duvida' in r && r.duvida).toBe('plataforma 16m elétrica: CR 108 não tem máquinas no Tecnicon; confirmar');
+  it('plataforma 16m elétrica e plataforma genérica citam a decisão do usuário', () => {
+    const a = sugerirCr('PLATAFORMA GENIE 16M', 1);
+    expect(a.cr).toBe(126);
+    expect('regra' in a && a.regra).toContain('decisão do usuário (18/12/2026)');
+    const b = sugerirCr('PLATAFORMA ELEVATORIA', 5);
+    expect('regra' in b && b.regra).toBe('plataforma genérica: CR 95 (decisão do usuário)');
   });
 
   it.each(casos)('%s (grupo %i) → %s', (nome, grupo, esperado) => {
     const r = sugerirCr(nome, grupo);
-    if (esperado == null) { expect(r.cr).toBeNull(); expect('duvida' in r && r.duvida).toBeTruthy(); }
-    else expect(r.cr).toBe(esperado);
+    expect(r.cr).toBe(esperado);
   });
 
-  it('todas as máquinas do ref.json: CR válido ou dúvida; plataforma nunca cai em 95/119/122', () => {
+  it('todas as máquinas do ref.json: nenhuma dúvida, todas com CR válido; plataforma com tamanho nunca cai em 119/122', () => {
     for (const [cod, nome, abrev, grupo] of lerRef().maquinas) {
       const r = sugerirCr(nome, grupo);
+      expect(r.cr, `${cod} ${nome}`).not.toBeNull();
       if (r.cr != null) expect(crValidoParaOS(r.cr), `${cod} ${nome}`).toBe(true);
       const plataforma = /^PTA/.test(abrev) || /PTA|PLATAFORMA|ARTIC|TESOURA/.test(nome.toUpperCase());
-      if (plataforma && r.cr != null) expect([95, 119, 122], `${cod} ${nome}`).not.toContain(r.cr);
+      const generica = 'regra' in r && r.regra.startsWith('plataforma genérica');
+      if (plataforma && !generica && r.cr != null) expect([95, 119, 122], `${cod} ${nome}`).not.toContain(r.cr);
     }
   });
 });

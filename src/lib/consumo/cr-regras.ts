@@ -12,6 +12,7 @@ const normaliza = (s: string) => s.toUpperCase().normalize('NFD').replace(/\p{M}
 const PLATAFORMA: Record<string, number> = {
   '16|DIESEL': 109, '18|DIESEL': 110, '20|DIESEL': 111,
   '26|DIESEL': 112, '20|ELETRICA': 125, '15|ELETRICA': 126,
+  '16|ELETRICA': 126, // decisão do usuário (18/12/2026): o CR 108 não tem máquinas
 };
 
 const EH_PLATAFORMA = /\bPTA|PLATAFORMA|ARTIC|\bART\.|GENIE|GEINE|HAUOLOTT/;
@@ -35,14 +36,14 @@ export function sugerirCr(nome: string, grupo: number): SugestaoCr {
   if (/TESOURA/.test(n)) return { cr: 107, regra: 'tesoura' };
 
   if (EH_PLATAFORMA.test(n)) {
+    const generica: SugestaoCr = { cr: 95, regra: 'plataforma genérica: CR 95 (decisão do usuário)' };
     const alt = n.match(/(\d+)\s*(M\b|METROS)/);
-    if (!alt) return { cr: null, duvida: 'plataforma sem tamanho/combustível' };
+    if (!alt) return generica;
     const comb = /DIESEL/.test(n) ? 'DIESEL' : /ELETR/.test(n) ? 'ELETRICA' : grupo === 1 ? 'ELETRICA' : grupo === 2 ? 'DIESEL' : null;
-    if (!comb) return { cr: null, duvida: `plataforma ${alt[1]}m sem combustível` };
-    if (alt[1] === '16' && comb === 'ELETRICA') return { cr: null, duvida: 'plataforma 16m elétrica: CR 108 não tem máquinas no Tecnicon; confirmar' };
-    const cr = PLATAFORMA[`${alt[1]}|${comb}`];
-    if (!cr) return { cr: null, duvida: `plataforma ${alt[1]}m ${comb.toLowerCase()} fora da tabela de CR` };
-    return { cr, regra: `plataforma articulada ${alt[1]}m ${comb.toLowerCase()}` };
+    const cr = comb && PLATAFORMA[`${alt[1]}|${comb}`];
+    if (!comb || !cr) return generica;
+    const decisao = alt[1] === '16' && comb === 'ELETRICA' ? ' - decisão do usuário (18/12/2026)' : '';
+    return { cr, regra: `plataforma articulada ${alt[1]}m ${comb.toLowerCase()}${decisao}` };
   }
 
   for (const r of SIMPLES) if (r.re.test(n)) return { cr: r.cr, regra: r.regra };
