@@ -63,12 +63,29 @@ Em produção o worker **não aceita** o Tecnicon simulado (ele gravaria NF e OS
 
 Ao atualizar uma instalação existente, rode `npm run db:seed` de novo (`docker compose run --rm web npm run db:seed`) para que as máquinas ainda sem CR recebam o novo CR. O CR por máquina prevalece sobre o CR por grupo cadastrado em `/admin`. A automação agora exige os campos "Estoque" e "Ordem dos Produtos" na tela do 2304 para o local 16 (seletores ainda a validar); nos locais do dashboard a ausência deles não aborta.
 
-## Ligar o Tecnicon real (com cuidado)
+## Ligar o Tecnicon real (passo a passo)
 
-1. `TECNICON_MODE=real` com `TECNICON_ALLOW_WRITES=false`: estoque, dashboard e a leitura das OS abertas funcionam; lançar e fechar não gravam nada e os pedidos ficam **Aguardando** (nada é perdido).
-2. Validar os seletores marcados "A VALIDAR" em `worker/tecnicon/playwright/seletores.ts` contra as telas reais e comparar os relatórios reais com os parsers (`tests/fixtures/` tem textos sintéticos).
-3. Cadastrar o CR de cada máquina/grupo em `/admin` (o SPEC não traz essa tabela).
-4. Só então `TECNICON_ALLOW_WRITES=true`.
+Faça na ordem. Em cada etapa nada é gravado no Tecnicon até a etapa 5. Os comandos rodam na pasta do projeto, no computador/servidor onde o Docker está.
+
+1. **Usuário do robô.** No Tecnicon, crie um usuário só para o robô (não use o seu). No arquivo `.env` coloque:
+   `TECNICON_MODE=real`, `TECNICON_ALLOW_WRITES=false`, `TECNICON_USUARIO=...`, `TECNICON_SENHA=...`.
+   Nunca mande a senha por chat, e-mail ou GitHub: ela fica só no `.env`.
+2. **Sondagem (só leitura).**
+   `docker compose build worker`
+   `docker compose run --rm worker npm run tecnicon:sondar`
+   O robô entra, abre cada tela de consulta (relatórios 2304, 175 e 2620, OS abertas, produtos de uma OS) e salva fotos e textos na pasta `sondagem/AAAA-MM-DD_HHMM/`. Abra o `relatorio.md` dessa pasta: cada passo aparece como OK ou "falhou", com a contagem de botões e campos achados. Envie a pasta para a equipe técnica ajustar os seletores. **Ela contém dados internos da K3: não publique** (a pasta `sondagem/` já está fora do git). Para rodar só alguns passos: `... npm run tecnicon:sondar -- --passos 2304-16,175`.
+3. **Rotinas de leitura, uma a uma** (escrita ainda desligada):
+   `docker compose run --rm worker npm run worker -- estoque`
+   `docker compose run --rm worker npm run worker -- dashboard`
+   `docker compose run --rm worker npm run worker -- lancar` (com escrita desligada ela só atualiza as OS abertas; os pedidos ficam Aguardando).
+   Depois de cada uma, confira as telas do app e o log em `/admin`.
+4. **Ensaio das escritas** (o robô preenche tudo e **descarta antes de salvar**; exige `TECNICON_ALLOW_WRITES=false`). Combine antes uma máquina e uma OS de teste:
+   `docker compose run --rm worker npm run tecnicon:sondar -- --ensaio --maquina 206 --os 123 --produto 85397 --qtd 1 --func 38`
+   Cada fluxo (criar OS, incluir produto, consumo interno, fechar OS) gera uma captura "antes de salvar" e termina com "Ensaio: ... nada foi salvo". Mande as capturas para conferência. No consumo interno o ensaio vai só até o cabeçalho da nota (os itens só existem depois de gravar o cabeçalho).
+5. **Liberar a escrita.** Só depois de tudo conferido: `TECNICON_ALLOW_WRITES=true` no `.env` e `docker compose up -d worker`. Acompanhe o primeiro dia pelo log em `/admin` e pelo Tecnicon.
+6. **Desligar na hora.** Coloque `TECNICON_ALLOW_WRITES=false` no `.env` e rode `docker compose up -d worker`. Os pedidos voltam a ficar Aguardando, sem perda.
+
+Para ligar o agendamento das rotinas (6h30 em diante, seg–sex): `docker compose up -d worker`. Se a senha do robô estiver errada, o worker pausa para não bloquear o usuário no Tecnicon: corrija o `.env` e rode o mesmo comando de novo.
 
 ## Pendências
 
