@@ -1,0 +1,16 @@
+TECNICON - K3 LOCADORA                                           AUXILIO AO INVENTARIO                     PAG. 1
+LOCAL: 16 - ESTOQUE DE PECAS                                     DATA: 17/12/2026
+---------------------------------------------------------------------------------------------------------------------
+ PRODUTO   REFERENCIA      DESCRICAO                                    QT.EST.ATUAL   CONTAGEM     UN   LOCALIZACAO
+---------------------------------------------------------------------------------------------------------------------
+      33   ACE002          PEDRA ABRASIVA   GRAO 16                            9,000   __________   UN   A01
+      34   ACE003          PEDRA ABRASIVA GRAO 24                              3,000   __________   UN   A01
+   85397   F-1234/X        FILTRO DE AR MOTOR KUBOTA                       1.018,000   __________   UN   B02
+     120                   GRAXA AZUL                                          2,500   __________   KG
+    4410   OL-15W40        OLEO MOTOR 15W40                                   -1,000   __________   LT   C01
+---------------------------------------------------------------------------------------------------------------------
+TECNICON - K3 LOCADORA                                           AUXILIO AO INVENTARIO                     PAG. 2
+ PRODUTO   REFERENCIA      DESCRICAO                                    QT.EST.ATUAL   CONTAGEM     UN   LOCALIZACAO
+---------------------------------------------------------------------------------------------------------------------
+    9001   LUV-G           LUVA VAQUETA G                                     12,000   __________   PR   EPI
+TOTAL GERAL: 7

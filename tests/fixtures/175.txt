@@ -1,0 +1,12 @@
+TECNICON - K3 LOCADORA                    RESUMO NF SAIDA POR PERIODO              01/11/2026 A 17/12/2026
+SOMENTE RECEITAS: S   CONSIDERAR DEVOLUCOES: S
+DATA        NOTA     CLIENTE                                   T        VALOR     QTD
+03/11/2026  000101   CONSTRUTORA EXEMPLO LTDA                  V    10.500,00       2 
+03/11/2026  000102   CLIENTE TESTE S/A                         V     2.000,50       1 
+TOTAL DO DIA:    12.500,50
+28/11/2026  000150   CONSTRUTORA EXEMPLO LTDA                  P     1.000,00       1 
+28/11/2026  000151   DEVOLUCAO CLIENTE                         V      -500,00       1 
+TOTAL DO DIA:       500,00
+02/12/2026  000160   OBRA MODELO                               V   300.000,00       5 
+TOTAL DO DIA:   300.000,00
+TOTAL GERAL:   313.000,50

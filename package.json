@@ -1,0 +1,43 @@
+{
+  "name": "k3-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "worker": "tsx worker/index.ts",
+    "tecnicon:sondar": "tsx worker/tecnicon/sondar.ts",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test --trace off",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "cr:sugestao": "tsx scripts/cr-sugestao.ts",
+    "seed:demo": "tsx prisma/seed-demo.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "d3": "^7.9.2",
+    "next": "^15.5.31",
+    "node-cron": "^4.6.0",
+    "playwright": "^1.63.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/d3": "^7.4.3",
+    "@types/node": "^26.6.12",
+    "@types/node-cron": "^3.0.11",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prisma": "^6.19.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

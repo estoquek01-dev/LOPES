@@ -1,0 +1,21 @@
+K3 LOCADORA DE EXEMPLO LTDA   FILIAL: K3                                                              18/12/26 10:00 FOLHA:    1/2
+RESUMO NF DE SAIDA                                      PERIODO: 01/12/2026 A 18/12/2026
+________________________________________________________________________________________________________________________________________________________________
+DATA             NF ESP SER CODIGO NOME DO CLIENTE                         TIPO        VALOR TOTAL CIOF DESCRICAO CIOF         CARTEIRA
+________________________________________________________________________________________________________________________________________________________________
+01/12/2026      90001 FAT 01       10001 CLIENTE ALFA                            V        1.000,00      662 LOCACAO DE BENS     CONTAS A RECEBER
+01/12/2026      90002 FAT 01       10002 CLIENTE BETA ENGENHARIA LTDA            V        2.500,50      662 LOCACAO DE BENS     BANCO EXEMPLO
+01/12/2026      90003 FAT 01       10003 CLIENTE GAMA ADMINISTRADORA IMOBILIAR V          300,00      662 LOCACAO DE BENS     CONTAS A RECEBER
+     TOTAL DO DIA:                                                                     3.800,50
+02/12/2026      90004 FAT 01       10001 CLIENTE ALFA                            P          700,00      662 LOCACAO DE BENS     CONTAS A RECEBER
+     TOTAL DO DIA:                                                                       700,00
+K3 LOCADORA DE EXEMPLO LTDA   FILIAL: K3                                                              18/12/26 10:00 FOLHA:    2/2
+RESUMO NF DE SAIDA                                      PERIODO: 01/12/2026 A 18/12/2026
+________________________________________________________________________________________________________________________________________________________________
+DATA             NF ESP SER CODIGO NOME DO CLIENTE                         TIPO        VALOR TOTAL CIOF DESCRICAO CIOF         CARTEIRA
+________________________________________________________________________________________________________________________________________________________________
+03/12/2026      90005 DEV           10002 CLIENTE BETA ENGENHARIA LTDA                 -1.500,00      662 LOCACAO DE BENS     CONTAS A RECEBER
+     TOTAL DO DIA:                                                                    -1.500,00
+    TOTAL GERAL:                                                                       3.000,50
+    TOTAL A VISTA:                                                                     4.500,50
+    TOTAL A PRAZO:                                                                    -1.500,00

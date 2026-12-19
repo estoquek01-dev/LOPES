@@ -1,0 +1,615 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+#dash-root{--dash-gutter:0}
+.k3-wrap{--k3-bg:#0c5236;--k3-side:#093f29;--k3-card:#0f6142;--k3-line:rgba(255,255,255,.14);--k3-fg:#fff;--k3-muted:rgba(255,255,255,.72);--k3-lime:#b9ff5e;--k3-green:#14b552;--k3-blue:#2f6fe0;
+  font-family:var(--font-anthropic-sans);color:var(--k3-fg);background:var(--k3-bg);border-radius:var(--cds-radius);overflow:hidden}
+.k3-wrap button,.k3-wrap select,.k3-wrap input{font:inherit}
+.k3-login{min-height:560px;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 30% 20%,#14774f 0,var(--k3-bg) 60%)}
+.k3-login-card{width:100%;max-width:380px;background:var(--k3-card);border:1px solid var(--k3-line);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.k3-login-card h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.k3-login-card label{display:flex;flex-direction:column;gap:6px;font-size:var(--cds-font-size-caption);color:var(--k3-muted)}
+.k3-input{font-size:var(--cds-font-size-body);padding:9px 12px;border:1px solid var(--k3-line);border-radius:999px;background-color:var(--k3-side);color:var(--k3-fg)}
+.k3-btn{font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:999px;border:1px solid var(--k3-line);background-color:transparent;color:var(--k3-fg);cursor:pointer}
+.k3-btn:hover{background-color:rgba(255,255,255,.08)}
+.k3-btn-primary{background:linear-gradient(90deg,var(--k3-green),var(--k3-lime));color:#063a22;border:0;font-weight:var(--cds-font-weight-medium);padding:10px 14px;font-size:var(--cds-font-size-body)}
+.k3-btn[aria-pressed="true"]{background-color:var(--k3-lime);color:#063a22;border-color:var(--k3-lime)}
+.k3-erro{color:#ffb4a8;font-size:var(--cds-font-size-caption);margin:0}
+.k3-sub{color:var(--k3-muted);font-size:var(--cds-font-size-caption);margin:0}
+
+.k3-app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:600px}
+.k3-app[hidden],.k3-login[hidden],.k3-wrap [hidden]{display:none}
+.k3-side{background:var(--k3-side);padding:30px 22px;display:flex;flex-direction:column;align-items:stretch;gap:28px}
+.k3-brand{display:flex;align-items:center;gap:10px;font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-heading)}
+.k3-avatar{width:96px;height:96px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin:6px auto 0;overflow:hidden}
+.k3-logo{display:block;width:100%;max-width:168px;height:auto;margin:10px auto 8px}
+@media (max-width:980px){.k3-logo{width:96px;margin:0}}
+.k3-nome{text-align:center;font-size:var(--cds-font-size-caption);color:var(--k3-muted);min-height:1.2em}
+.k3-nav{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.k3-nav button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--k3-line);color:var(--k3-fg);padding:15px 6px;cursor:pointer;font-size:var(--cds-font-size-caption)}
+.k3-nav button:hover{color:var(--k3-lime)}
+.k3-nav svg{flex:none}
+.k3-side-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.k3-side-foot span{display:block;height:6px;background:rgba(255,255,255,.85);border-radius:2px}
+.k3-main{padding:26px 28px 32px;min-width:0}
+.k3-top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:20px}
+.k3-top h1{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0;margin-right:auto}
+.k3-filtro{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--k3-card);border:1px solid var(--k3-line);border-radius:999px;padding:6px 8px 6px 14px}
+.k3-filtro label{display:flex;align-items:center;gap:6px;font-size:var(--cds-font-size-caption);color:var(--k3-muted)}
+.k3-filtro select{background-color:var(--k3-side);color:var(--k3-fg);border:1px solid var(--k3-line);border-radius:999px;padding:4px 10px}
+.k3-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.k3-logo-top{display:block;height:48px;width:auto;flex:none}
+.k3-mini-user{width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.k3-resumo{font-size:var(--cds-font-size-body);color:var(--k3-muted);margin:0 0 6px;line-height:1.5}
+.k3-resumo b{color:var(--k3-lime);font-weight:var(--cds-font-weight-medium)}
+.k3-nota{font-size:var(--cds-font-size-caption);color:var(--k3-muted);margin:0 0 24px}
+.k3-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px}
+.k3-card{background:var(--k3-card);border:1px solid var(--k3-line);border-radius:8px;padding:20px 22px;grid-column:span 12;min-width:0}
+.k3-s5{grid-column:span 5}.k3-s7{grid-column:span 7}
+@media (max-width:980px){.k3-s5,.k3-s7{grid-column:span 12}.k3-app{grid-template-columns:1fr}.k3-side{flex-direction:row;flex-wrap:wrap;align-items:center}.k3-avatar{width:48px;height:48px;margin:0}.k3-nav{flex-direction:row;flex-wrap:wrap}.k3-nav button{width:auto;border:0}.k3-side-foot{display:none}}
+.k3-card h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 14px}
+.k3-desc{font-size:var(--cds-font-size-caption);color:var(--k3-muted);margin:-6px 0 14px}
+.k3-chart{position:relative;width:100%;min-height:260px}
+.k3-chart svg{display:block;overflow:visible}
+.k3-chart text{fill:var(--k3-muted);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.k3-chart .k3-val{fill:var(--k3-fg)}
+.k3-chart .tick line{stroke:rgba(255,255,255,.16)}
+#card-meta{display:flex;flex-direction:column}
+#card-meta h3{margin-bottom:28px}
+.k3-meta-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:24px;flex:1}
+.k3-donut-box{position:relative;flex:1 1 220px;max-width:290px}
+.k3-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.k3-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:2rem;font-variant-numeric:tabular-nums}
+.k3-legenda{flex:1 1 160px;display:flex;flex-direction:column;gap:10px;font-size:var(--cds-font-size-caption);color:var(--k3-muted)}
+.k3-legenda div{display:flex;flex-direction:column;padding-left:16px;position:relative}
+.k3-legenda div::before{content:"";position:absolute;left:0;top:4px;width:9px;height:9px;border-radius:2px;background:var(--k3-lime)}
+.k3-legenda div.k3-l2::before{background:var(--k3-blue)}
+.k3-legenda div.k3-l3::before{background:rgba(255,255,255,.4)}
+.k3-legenda b{color:var(--k3-fg);font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.k3-mini-donuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.k3-mini{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--cds-font-size-caption);color:var(--k3-muted)}
+.k3-mini-ring{position:relative;width:100%;max-width:120px}
+.k3-mini-ring .k3-chart{min-height:100px}
+.k3-mini-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--k3-fg);font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums;pointer-events:none}
+.k3-tip{position:absolute;pointer-events:none;background:#062f1e;border:1px solid var(--k3-line);box-shadow:0 6px 20px rgba(0,0,0,.35);border-radius:6px;padding:6px 9px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5;display:none;color:var(--k3-fg)}
+.k3-tip div:first-child{font-weight:var(--cds-font-weight-medium)}
+.k3-tip div+div{color:var(--k3-muted)}
+.k3-falha{color:var(--k3-muted);font-size:var(--cds-font-size-caption);padding:12px 0}
+.k3-wrap details{margin-top:16px;font-size:var(--cds-font-size-caption);color:var(--k3-muted)}
+.k3-wrap details li{margin-bottom:4px}
+</style>
+
+<div class="k3-wrap">
+
+<section id="painel" class="k3-app">
+  <aside class="k3-side">
+    <div class="k3-brand"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="2.4" rx="1" fill="#fff"/><rect y="7" width="20" height="2.4" rx="1" fill="#fff"/><rect y="13" width="20" height="2.4" rx="1" fill="#fff"/></svg>Dashboard</div>
+    <img class="k3-logo" src="/_blob/39d5d3fb173c2ec04b16970210c86544" alt="K3 Aluguel de Equipamentos">
+    <nav class="k3-nav" aria-label="Seções">
+      <button type="button" data-alvo="card-meta"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#fff" stroke-width="2"/><circle cx="8" cy="8" r="2" fill="#fff"/></svg>Meta</button>
+      <button type="button" data-alvo="card-vendedor"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="#fff"/><path d="M2 15c0-4 3-6 6-6s6 2 6 6z" fill="#fff"/></svg>Vendedores</button>
+      <button type="button" data-alvo="card-subgrupo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="8" width="3" height="7" fill="#fff"/><rect x="6" y="3" width="3" height="12" fill="#fff"/><rect x="11" y="6" width="3" height="9" fill="#fff"/></svg>Subgrupos</button>
+      <button type="button" data-alvo="card-taxa-subgrupo"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M4 4h.01M12 12h.01" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Taxa por subgrupo</button>
+      <button type="button" data-alvo="card-itens"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l2 4.5 5 .5-3.7 3.3 1 4.9L8 11.8 3.7 14.2l1-4.9L1 6l5-.5z" fill="#fff"/></svg>Top 15 itens</button>
+    </nav>
+    <div class="k3-side-foot" aria-hidden="true"><span></span><span style="width:80%"></span><span></span><span style="width:60%"></span></div>
+  </aside>
+
+  <div class="k3-main">
+    <div class="k3-top">
+      <h1>Comercial K3 Locações</h1>
+      <div class="k3-filtro" id="filtro">
+        <label>De
+          <select id="k3-ini" aria-label="Mês inicial" data-draw="sel-ini" data-source="nf_saida_mensal"></select>
+        </label>
+        <label>Até
+          <select id="k3-fim" aria-label="Mês final" data-draw="sel-fim" data-source="nf_saida_mensal"></select>
+        </label>
+      </div>
+    </div>
+    <div class="k3-presets">
+      <button type="button" class="k3-btn k3-preset" data-preset="atual">Mês atual</button>
+      <button type="button" class="k3-btn k3-preset" data-preset="anterior">Mês anterior</button>
+      <button type="button" class="k3-btn k3-preset" data-preset="ano">Ano atual</button>
+      <button type="button" class="k3-btn k3-preset" data-preset="anoant">Ano anterior</button>
+      <button type="button" class="k3-btn k3-preset" data-preset="tudo">Tudo</button>
+    </div>
+    <p class="k3-resumo" id="resumo">Em <span data-draw="periodo-texto">—</span>, o faturamento foi de <b data-draw="resumo-fat" data-source="meta_periodo" data-field="faturado" data-row="0">—</b>, <b data-draw="resumo-pct" data-source="meta_periodo" data-field="percentual" data-row="0">—</b> da meta.</p>
+    <p class="k3-nota">Atualizado em <span data-draw="atualizado" data-source="nf_saida_mensal" data-field="extraido_em">—</span></p>
+
+    <div class="k3-grid">
+      <div class="k3-card k3-s7" id="card-vendedor">
+        <h3>Faturamento por vendedor</h3>
+        <div class="k3-chart" data-draw="vendedores" data-source="faturamento_vendedor meta_periodo"></div>
+      </div>
+
+      <div class="k3-card k3-s5" id="card-meta">
+        <h3>Percentual atingido sobre a meta</h3>
+        <div class="k3-meta-box">
+          <div class="k3-donut-box">
+            <div class="k3-chart" style="min-height:200px" data-draw="donut" data-source="meta_periodo ocupacao_geral"></div>
+            <div class="k3-donut-center"><span class="k3-big" data-draw="pct" data-source="meta_periodo" data-field="percentual" data-row="0">—</span></div>
+          </div>
+          <div class="k3-legenda">
+            <div>Faturado<b data-draw="kpi-fat" data-source="meta_periodo" data-field="faturado" data-row="0">—</b></div>
+            <div class="k3-l3"><span>Meta do período (<span data-draw="kpi-meses" data-source="meta_periodo" data-field="meses" data-row="0">—</span> <span data-draw="kpi-meses-un" data-source="meta_periodo">—</span>)</span><b data-draw="kpi-meta" data-source="meta_periodo" data-field="meta" data-row="0">—</b></div>
+            <div class="k3-l3">Falta para a meta<b data-draw="kpi-falta" data-source="meta_periodo" data-field="falta" data-row="0">—</b></div>
+            <div class="k3-l2">Anel interno: taxa geral das máquinas<b data-draw="kpi-ocup" data-source="ocupacao_geral" data-field="taxa" data-row="0">—</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="k3-card" id="card-subgrupo">
+        <h3>Faturamento por subgrupo de máquinas</h3>
+        <div class="k3-chart" style="min-height:340px" data-draw="subgrupos" data-source="faturamento_subgrupo"></div>
+      </div>
+
+      <div class="k3-card k3-s5" id="card-destaques">
+        <h3>Taxa dos 3 itens de maior capacidade</h3>
+        <p class="k3-desc">Faturado ÷ quanto o item pode faturar no período.</p>
+        <div class="k3-mini-donuts">
+          <div class="k3-mini"><div class="k3-mini-ring"><div class="k3-chart" data-draw="mini-0" data-source="top15_itens"></div><b data-draw="mini-pct-0" data-source="top15_itens" data-field="taxa" data-row="0">—</b></div><span data-draw="mini-nome-0">—</span></div>
+          <div class="k3-mini"><div class="k3-mini-ring"><div class="k3-chart" data-draw="mini-1" data-source="top15_itens"></div><b data-draw="mini-pct-1" data-source="top15_itens" data-field="taxa" data-row="1">—</b></div><span data-draw="mini-nome-1">—</span></div>
+          <div class="k3-mini"><div class="k3-mini-ring"><div class="k3-chart" data-draw="mini-2" data-source="top15_itens"></div><b data-draw="mini-pct-2" data-source="top15_itens" data-field="taxa" data-row="2">—</b></div><span data-draw="mini-nome-2">—</span></div>
+        </div>
+      </div>
+
+      <div class="k3-card k3-s7" id="card-taxa-subgrupo">
+        <h3>Taxa de faturamento por subgrupo</h3>
+        <p class="k3-desc">Faturado ÷ capacidade (máquinas em manutenção, para locação e em locação × valor mensal da tabela × meses). A linha marca 100%.</p>
+        <div class="k3-chart" style="min-height:420px" data-draw="taxa-subgrupo" data-source="taxa_subgrupo"></div>
+      </div>
+
+      <div class="k3-card" id="card-itens">
+        <h3>Top 15 itens com maior capacidade de retorno</h3>
+        <p class="k3-desc">Ordenados pelo faturamento possível (quantidade × valor mensal). Barra clara = 100% do que o item pode faturar no período; barra verde = faturado.</p>
+        <div class="k3-chart" style="min-height:460px" data-draw="itens" data-source="top15_itens"></div>
+      </div>
+    </div>
+
+    <details id="notas">
+      <summary>Como os números foram montados</summary>
+      <ul>
+        <li>Meta: R$ 650.000 por mês. Em um período de vários meses, a meta é R$ 650.000 × número de meses.</li>
+        <li>Faturamento total: Total Geral do Resumo NF Saída por Período (somente receitas, considerando devoluções).</li>
+        <li>Vendedores, subgrupos e itens: relatório Vendas por Marca/Vendedor/Subgrupo/Família/Cliente. Devoluções entram negativas, por isso um mês pode ter valor negativo.</li>
+        <li>Quantidades: Auxílio ao Inventário dos locais 3 (manutenção), 14 (para locação) e 15 (em locação), saldo da última atualização, aplicado a todos os meses.</li>
+        <li>Valor mensal: coluna Mensal (28d) da Tabela Comercial de 03/12/2026, sem descontos e sem seguro.</li>
+        <li>Balancim fica fora da taxa por subgrupo: a tabela cobra conjuntos completos e o estoque registra as peças separadas, então não dá para contar quantos conjuntos existem.</li>
+        <li>Ficaram sem valor por não estarem na tabela: plataformas articuladas de códigos 20039, 21340, 28776 e 32650, perfurador BFG520 (85335), placa VP18 (23009) e mangotes avulsos.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+</div>
+
+<script>
+window.K3 = (function(){
+  const META_MENSAL = 650000;
+  const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const loc = d3.formatLocale({decimal:',', thousands:'.', grouping:[3], currency:['R$ ','']});
+  const brl = loc.format('$,.2f');
+  const num = loc.format(',.1f');
+  function curto(v){
+    const a = Math.abs(v), s = v < 0 ? '-' : '';
+    if (a >= 1e6) return s + 'R$ ' + loc.format(',.2~f')(a/1e6) + ' mi';
+    if (a >= 1e3) return s + 'R$ ' + loc.format(',.0f')(a/1e3) + ' mil';
+    return s + 'R$ ' + loc.format(',.0f')(a);
+  }
+  function meses(ini, fim){
+    const out = [];
+    let [y, m] = ini.split('-').map(Number);
+    const [yf, mf] = fim.split('-').map(Number);
+    while (y < yf || (y === yf && m <= mf)) { out.push(y + '-' + String(m).padStart(2,'0')); m++; if (m > 12) { m = 1; y++; } }
+    return out;
+  }
+  // a capacidade conta sempre o mês inteiro (31/31, 30/30...), mesmo no mês em andamento
+  function fator(mes, nf){ return 1; }
+  function rotulo(mes){ const [y, m] = mes.split('-'); return MESES[Number(m)-1] + '/' + y; }
+  function anterior(mes){ let [y, m] = mes.split('-').map(Number); m--; if (m < 1) { m = 12; y--; } return y + '-' + String(m).padStart(2,'0'); }
+  function atalho(nome, lista){
+    if (!lista.length) return null;
+    const ult = lista[lista.length - 1], ano = ult.slice(0, 4), anoAnt = String(Number(ano) - 1);
+    if (nome === 'atual') return [ult, ult];
+    if (nome === 'anterior') return [anterior(ult), anterior(ult)];
+    if (nome === 'ano') return [ano + '-01', ult];
+    if (nome === 'anoant') return [anoAnt + '-01', anoAnt + '-12'];
+    return [lista[0], ult];
+  }
+  function periodo(){
+    const p = dash.params();
+    let ini = p.inicio || p.fim || '2026-12', fim = p.fim || ini;
+    if (ini > fim) [ini, fim] = [fim, ini];
+    return {ini, fim, lista: meses(ini, fim)};
+  }
+  function tip(el){
+    const t = document.createElement('div'); t.className = 'k3-tip'; el.appendChild(t);
+    return {
+      show(linhas, ev){
+        t.replaceChildren(...linhas.map(l => { const d = document.createElement('div'); d.textContent = l; return d; }));
+        t.style.display = 'block';
+        const r = el.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+        if (x + t.offsetWidth > el.clientWidth) x = Math.max(0, ev.clientX - r.left - t.offsetWidth - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide(){ t.style.display = 'none'; }
+    };
+  }
+  function largura(svg, textos){
+    let w = 0;
+    const g = svg.append('g');
+    textos.forEach(s => { const t = g.append('text').text(s); w = Math.max(w, t.node().getComputedTextLength() || s.length * 7); });
+    g.remove();
+    return w;
+  }
+  function estado(el, d){
+    if (d.status === 'ok') { el.classList.remove('dash-skeleton'); return true; }
+    if (d.status === 'loading') { el.classList.add('dash-skeleton'); el.replaceChildren(); return false; }
+    el.classList.remove('dash-skeleton');
+    const p = document.createElement('div'); p.className = 'k3-falha';
+    p.textContent = d.status === 'error' ? 'Não foi possível carregar os dados deste gráfico.' : '—';
+    el.replaceChildren(p);
+    return false;
+  }
+  // degradê verde-limão usado nas barras, colunas e anéis
+  function grad(svg, id, x2, y2, paradas){
+    const g = svg.append('defs').append('linearGradient').attr('id', id).attr('x1', 0).attr('y1', 0).attr('x2', x2).attr('y2', y2);
+    paradas.forEach(([o, c, op]) => g.append('stop').attr('offset', o).attr('stop-color', c).attr('stop-opacity', op == null ? 1 : op));
+    return 'url(#' + id + ')';
+  }
+  function anel(el, valor, cor2, tamanhoMax){
+    el.replaceChildren();
+    const size = Math.min(el.clientWidth || 100, tamanhoMax), r = size / 2, esp = Math.max(8, size * 0.11);
+    const svg = d3.select(el).append('svg').attr('width', size).attr('height', size).style('margin', '0 auto').attr('role', 'img').attr('aria-label', 'Anel de ' + num(valor) + '%');
+    const fill = grad(svg, 'k3-anel-' + Math.random().toString(36).slice(2, 8), 1, 1, [[0, '#b9ff5e'], [1, cor2]]);
+    const g = svg.append('g').attr('transform', `translate(${r},${r})`);
+    const arc = d3.arc().innerRadius(r - esp).outerRadius(r).cornerRadius(esp / 2);
+    g.append('path').attr('d', arc({startAngle: 0, endAngle: 2 * Math.PI})).style('fill', 'rgba(255,255,255,.85)');
+    g.append('path').attr('d', arc({startAngle: 0, endAngle: 2 * Math.PI * Math.max(0, Math.min(1, valor / 100))})).style('fill', fill);
+    return svg;
+  }
+  return {META_MENSAL, brl, num, curto, meses, fator, rotulo, anterior, atalho, periodo, tip, largura, estado, grad, anel};
+})();
+</script>
+
+<script>
+dash.calc('meta_periodo', {
+  inputs: ['nf_saida_mensal'],
+  title: 'Faturamento x meta no período',
+  description: 'Soma do Total Geral do Resumo NF Saída nos meses do filtro, comparada à meta de R$ 650.000 por mês.',
+  fn: (nfSaida) => {
+    const p = dash.params();
+    const ini = p.inicio <= p.fim ? p.inicio : p.fim, fim = p.inicio <= p.fim ? p.fim : p.inicio;
+    const meses = K3.meses(ini, fim).length;
+    const faturado = nfSaida.filter(r => r.mes >= ini && r.mes <= fim).reduce((s, r) => s + Number(r.faturamento), 0);
+    const meta = 650000 * meses;
+    return [{faturado: Math.round(faturado*100)/100, meta, falta: Math.max(0, Math.round((meta - faturado)*100)/100), percentual: Math.round(faturado / meta * 1000)/10, meses}];
+  }
+});
+
+dash.calc('faturamento_vendedor', {
+  inputs: ['vendas_vendedor'],
+  title: 'Faturamento por vendedor no período',
+  description: 'Soma dos valores de cada vendedor nos meses do filtro.',
+  fn: (vendas) => {
+    const p = dash.params();
+    const ini = p.inicio <= p.fim ? p.inicio : p.fim, fim = p.inicio <= p.fim ? p.fim : p.inicio;
+    const tot = new Map();
+    vendas.filter(r => r.mes >= ini && r.mes <= fim).forEach(r => tot.set(r.vendedor, (tot.get(r.vendedor) || 0) + Number(r.valor)));
+    return [...tot].map(([vendedor, v]) => ({vendedor, valor: Math.round(v*100)/100})).filter(r => r.valor !== 0).sort((a, b) => b.valor - a.valor);
+  }
+});
+
+dash.calc('faturamento_subgrupo', {
+  inputs: ['vendas_subgrupo'],
+  title: 'Faturamento por subgrupo no período',
+  description: 'Total de cada subgrupo de máquinas nos meses do filtro; os demais subgrupos somados em OUTROS.',
+  fn: (vendas) => {
+    const p = dash.params();
+    const ini = p.inicio <= p.fim ? p.inicio : p.fim, fim = p.inicio <= p.fim ? p.fim : p.inicio;
+    const tot = new Map(); let outros = 0;
+    vendas.filter(r => r.mes >= ini && r.mes <= fim).forEach(r => {
+      if (r.maquina) tot.set(r.subgrupo, (tot.get(r.subgrupo) || 0) + Number(r.valor)); else outros += Number(r.valor);
+    });
+    const rows = [...tot].map(([subgrupo, v]) => ({subgrupo, valor: Math.round(v*100)/100, maquina: true})).filter(r => r.valor !== 0).sort((a, b) => b.valor - a.valor);
+    if (outros !== 0) rows.push({subgrupo: 'OUTROS', valor: Math.round(outros*100)/100, maquina: false});
+    return rows;
+  }
+});
+
+dash.calc('taxa_subgrupo', {
+  inputs: ['vendas_subgrupo', 'capacidade_itens', 'nf_saida_mensal'],
+  title: 'Taxa de faturamento por subgrupo',
+  description: 'Faturado no período dividido pela capacidade (quantidade × valor mensal × meses do período; cada mês conta inteiro, mesmo o mês em andamento). Balancim fica de fora.',
+  fn: (vendas, capacidade, nfSaida) => {
+    const p = dash.params();
+    const ini = p.inicio <= p.fim ? p.inicio : p.fim, fim = p.inicio <= p.fim ? p.fim : p.inicio;
+    const fatorPeriodo = K3.meses(ini, fim).reduce((s, m) => s + K3.fator(m, nfSaida), 0);
+    const cap = new Map();
+    capacidade.filter(r => Number(r.subgrupo_cod) !== 246).forEach(r => cap.set(r.subgrupo, (cap.get(r.subgrupo) || 0) + Number(r.capacidade_mensal)));
+    const fat = new Map();
+    vendas.filter(r => r.mes >= ini && r.mes <= fim).forEach(r => fat.set(r.subgrupo, (fat.get(r.subgrupo) || 0) + Number(r.valor)));
+    return [...cap].map(([subgrupo, c]) => {
+      const capacidadePeriodo = Math.round(c * fatorPeriodo * 100)/100;
+      const faturado = Math.round((fat.get(subgrupo) || 0) * 100)/100;
+      return {subgrupo, faturado, capacidade: capacidadePeriodo, taxa: capacidadePeriodo ? Math.round(faturado / capacidadePeriodo * 1000)/10 : 0};
+    }).sort((a, b) => b.taxa - a.taxa);
+  }
+});
+
+dash.calc('ocupacao_geral', {
+  inputs: ['taxa_subgrupo'],
+  title: 'Taxa geral das máquinas',
+  description: 'Soma do faturado dos subgrupos de máquinas dividida pela soma das capacidades no período.',
+  fn: (taxas) => {
+    const faturado = taxas.reduce((s, r) => s + Number(r.faturado), 0);
+    const capacidade = taxas.reduce((s, r) => s + Number(r.capacidade), 0);
+    return [{faturado: Math.round(faturado*100)/100, capacidade: Math.round(capacidade*100)/100, taxa: capacidade ? Math.round(faturado / capacidade * 1000)/10 : 0}];
+  }
+});
+
+dash.calc('top15_itens', {
+  inputs: ['capacidade_itens', 'vendas_itens_top15', 'nf_saida_mensal'],
+  title: 'Top 15 itens por capacidade de retorno',
+  description: 'Os 15 itens com maior quantidade × valor mensal, com o faturado no período e a taxa sobre a capacidade do período.',
+  fn: (capacidade, vendasItens, nfSaida) => {
+    const p = dash.params();
+    const ini = p.inicio <= p.fim ? p.inicio : p.fim, fim = p.inicio <= p.fim ? p.fim : p.inicio;
+    const fatorPeriodo = K3.meses(ini, fim).reduce((s, m) => s + K3.fator(m, nfSaida), 0);
+    const fat = new Map();
+    vendasItens.filter(r => r.mes >= ini && r.mes <= fim).forEach(r => fat.set(Number(r.cod_locacao), (fat.get(Number(r.cod_locacao)) || 0) + Number(r.valor)));
+    return capacidade.filter(r => r.cod_locacao != null).slice().sort((a, b) => b.capacidade_mensal - a.capacidade_mensal).slice(0, 15).map(r => {
+      const cap = Math.round(Number(r.capacidade_mensal) * fatorPeriodo * 100)/100;
+      const faturado = Math.round((fat.get(Number(r.cod_locacao)) || 0) * 100)/100;
+      return {item: r.item, quantidade: Number(r.qtd_total), capacidade: cap, faturado, taxa: cap ? Math.round(faturado / cap * 1000)/10 : 0};
+    });
+  }
+});
+</script>
+
+<script>
+['ini', 'fim'].forEach(qual => dash.draw('sel-' + qual, sel => {
+  const d = dash.data('nf_saida_mensal');
+  const lista = d.status === 'ok' ? d.data.map(r => r.mes).sort() : [];
+  if ([...sel.options].map(o => o.value).join() !== lista.join()) sel.replaceChildren(...lista.map(m => new Option(K3.rotulo(m), m)));
+  const per = K3.periodo();
+  sel.value = qual === 'ini' ? per.ini : per.fim;
+}));
+dash.draw('atualizado', el => {
+  const d = dash.data('nf_saida_mensal');
+  const r = d.status === 'ok' && d.data.length ? d.data[0] : null;
+  if (!r || !r.extraido_em) { el.textContent = '—'; return; }
+  const dt = new Date(r.extraido_em);
+  el.textContent = isNaN(dt) ? String(r.extraido_em) : dt.toLocaleString('pt-BR', {timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+});
+dash.draw('mes-parcial', el => {
+  const d = dash.data('nf_saida_mensal');
+  const {ini, fim} = K3.periodo();
+  const r = d.status === 'ok' ? d.data.find(x => x.mes >= ini && x.mes <= fim && Number(x.dias_cobertos) < Number(x.dias_no_mes)) : null;
+  el.textContent = r ? K3.rotulo(r.mes) + ' (dados até o dia ' + r.dias_cobertos + ')' : '—';
+});
+dash.draw('periodo-texto', el => {
+  const {ini, fim} = K3.periodo();
+  el.textContent = ini === fim ? K3.rotulo(ini) : K3.rotulo(ini) + ' a ' + K3.rotulo(fim);
+});
+function k3Valor(nome, fonte, linha, campo, fmt){
+  dash.draw(nome, el => {
+    const d = dash.data(fonte);
+    if (d.status === 'loading') { el.classList.add('dash-skeleton'); el.textContent = '—'; return; }
+    el.classList.remove('dash-skeleton');
+    el.textContent = d.status === 'ok' && d.data && d.data[linha] ? fmt(d.data[linha][campo]) : '—';
+  });
+}
+const k3pct = v => K3.num(v) + '%';
+k3Valor('resumo-fat', 'meta_periodo', 0, 'faturado', K3.brl);
+k3Valor('resumo-pct', 'meta_periodo', 0, 'percentual', k3pct);
+k3Valor('pct', 'meta_periodo', 0, 'percentual', k3pct);
+k3Valor('kpi-fat', 'meta_periodo', 0, 'faturado', K3.brl);
+k3Valor('kpi-meta', 'meta_periodo', 0, 'meta', K3.brl);
+k3Valor('kpi-falta', 'meta_periodo', 0, 'falta', K3.brl);
+k3Valor('kpi-meses', 'meta_periodo', 0, 'meses', v => String(v));
+dash.draw('kpi-meses-un', el => {
+  const d = dash.data('meta_periodo');
+  el.textContent = d.status === 'ok' && d.data && d.data[0] && d.data[0].meses === 1 ? 'mês' : 'meses';
+});
+k3Valor('kpi-ocup', 'ocupacao_geral', 0, 'taxa', k3pct);
+[0, 1, 2].forEach(i => {
+  k3Valor('mini-pct-' + i, 'top15_itens', i, 'taxa', k3pct);
+  k3Valor('mini-nome-' + i, 'top15_itens', i, 'item', v => v);
+  dash.draw('mini-' + i, el => {
+    const d = dash.data('top15_itens');
+    if (!K3.estado(el, d) || !d.data || !d.data[i]) return;
+    const r = d.data[i];
+    const svg = K3.anel(el, r.taxa, ['#2f6fe0', '#14b552', '#0b8f6a'][i], 110);
+    const t = K3.tip(el);
+    svg.on('mousemove', ev => t.show([r.item, 'Faturado ' + K3.brl(r.faturado), 'Pode faturar ' + K3.brl(r.capacidade)], ev)).on('mouseleave', () => t.hide());
+  });
+});
+
+dash.draw('donut', el => {
+  const d = dash.data('meta_periodo'), o = dash.data('ocupacao_geral');
+  if (!K3.estado(el, d) || !d.data || !d.data[0]) return;
+  const r0 = d.data[0], oc = o.status === 'ok' && o.data && o.data[0] ? o.data[0] : null;
+  const size = Math.min(el.clientWidth || 220, 290), R = size / 2;
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('width', size).attr('height', size).style('margin', '0 auto').attr('role', 'img')
+    .attr('aria-label', 'Anéis concêntricos: ' + K3.num(r0.percentual) + '% da meta' + (oc ? ' e ' + K3.num(oc.taxa) + '% de taxa geral das máquinas' : ''));
+  const gMeta = K3.grad(svg, 'k3-g-meta', 1, 1, [[0, '#b9ff5e'], [0.6, '#14b552'], [1, '#0e9a62']]);
+  const gOc = K3.grad(svg, 'k3-g-oc', 1, 1, [[0, '#14b552'], [1, '#2f6fe0']]);
+  const g = svg.append('g').attr('transform', `translate(${R},${R})`);
+  const aneis = [
+    {r1: R, r2: R * 0.84, v: r0.percentual, fill: r0.percentual >= 100 ? '#b9ff5e' : gMeta},
+    {r1: R * 0.76, r2: R * 0.66, v: oc ? oc.taxa : 0, fill: gOc},
+    {r1: R * 0.58, r2: R * 0.54, v: 0, fill: 'none'}
+  ];
+  aneis.forEach(a => {
+    const arc = d3.arc().innerRadius(a.r2).outerRadius(a.r1).cornerRadius((a.r1 - a.r2) / 2);
+    g.append('path').attr('d', arc({startAngle: 0, endAngle: 2 * Math.PI})).style('fill', 'rgba(255,255,255,.14)');
+    if (a.v > 0) g.append('path').attr('d', arc({startAngle: 0, endAngle: 2 * Math.PI * Math.min(1, a.v / 100)})).style('fill', a.fill);
+  });
+  const t = K3.tip(el);
+  svg.on('mousemove', ev => t.show(['Meta: ' + K3.num(r0.percentual) + '%', 'Faturado ' + K3.brl(r0.faturado), 'Meta ' + K3.brl(r0.meta)].concat(oc ? ['Taxa geral das máquinas ' + K3.num(oc.taxa) + '%'] : []), ev)).on('mouseleave', () => t.hide());
+});
+
+dash.draw('vendedores', el => {
+  const d = dash.data('faturamento_vendedor'), m = dash.data('meta_periodo');
+  if (!K3.estado(el, d)) return;
+  const rows = d.data || [];
+  el.replaceChildren();
+  if (!rows.length) { const p = document.createElement('div'); p.className = 'k3-falha'; p.textContent = 'Sem faturamento de vendedores no período.'; el.appendChild(p); return; }
+  const meta = m.status === 'ok' && m.data && m.data[0] ? m.data[0].meta : K3.META_MENSAL;
+  const max = d3.max(rows, r => r.valor);
+  const teto = max <= meta ? meta : Math.ceil(max / 1e6) * 1e6;
+  const W = el.clientWidth || 600;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('role', 'img').attr('aria-label', 'Linha com o faturamento de cada vendedor no período, teto ' + K3.curto(teto));
+  const area = K3.grad(svg, 'k3-g-area', 0, 1, [[0, '#b9ff5e', 0.95], [1, '#14b552', 0.15]]);
+  const y = d3.scaleLinear().domain([Math.min(0, d3.min(rows, r => r.valor)), teto]);
+  const ticks = y.ticks(5);
+  const ml = K3.largura(svg, ticks.map(K3.curto)) + 12;
+  const nomes = rows.map(r => r.vendedor);
+  const larguraNome = K3.largura(svg, nomes);
+  const passo = (W - ml - 20) / Math.max(1, nomes.length);
+  const girar = larguraNome + 8 > passo;
+  const mb = girar ? larguraNome * 0.6 + 24 : 28;
+  const H = 290 + (girar ? mb - 28 : 0);
+  svg.attr('height', H);
+  const x = d3.scalePoint().domain(nomes).range([ml + 16, W - 30]).padding(0.3);
+  y.range([H - mb, 24]);
+  svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).tickValues(ticks).tickSize(-(W - ml - 10)).tickFormat(K3.curto)).call(g => g.select('.domain').remove()).call(g => g.selectAll('text').attr('x', -8));
+  const ax = svg.append('g').attr('transform', `translate(0,${H - mb})`).call(d3.axisBottom(x).tickSize(0)).call(g => g.select('.domain').remove());
+  ax.selectAll('text').attr('dy', '1em');
+  if (girar) ax.selectAll('text').attr('text-anchor', 'end').attr('transform', 'rotate(-35)').attr('dx', '-0.4em');
+  svg.append('path').datum(rows).attr('d', d3.area().x(r => x(r.vendedor)).y0(y(Math.max(0, y.domain()[0]))).y1(r => y(r.valor))).style('fill', area);
+  svg.append('path').datum(rows).attr('d', d3.line().x(r => x(r.vendedor)).y(r => y(r.valor))).style('fill', 'none').style('stroke', '#b9ff5e').style('stroke-width', 2);
+  svg.append('line').attr('x1', ml).attr('x2', W - 10).attr('y1', y(meta)).attr('y2', y(meta)).style('stroke', '#fff').style('stroke-dasharray', '5 4').style('opacity', 0.8);
+  svg.append('text').attr('class', 'k3-val').attr('x', W - 12).attr('y', y(meta) - 6).attr('text-anchor', 'end').text('Meta do período ' + K3.curto(meta));
+  const t = K3.tip(el);
+  const pts = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', r => `translate(${x(r.vendedor)},${y(r.valor)})`);
+  pts.append('circle').attr('r', 5.5).style('fill', '#fff').style('stroke', '#2f6fe0').style('stroke-width', 2.5);
+  pts.append('text').attr('class', 'k3-val').attr('y', -11).attr('text-anchor', 'middle').text(r => K3.curto(r.valor));
+  pts.append('circle').attr('r', 14).style('fill', 'transparent')
+    .on('mousemove', (ev, r) => t.show([r.vendedor, K3.brl(r.valor), K3.num(r.valor / meta * 100) + '% da meta do período'], ev))
+    .on('mouseleave', () => t.hide());
+});
+
+dash.draw('subgrupos', el => {
+  const d = dash.data('faturamento_subgrupo');
+  if (!K3.estado(el, d)) return;
+  const rows = d.data || [];
+  el.replaceChildren();
+  if (!rows.length) { const p = document.createElement('div'); p.className = 'k3-falha'; p.textContent = 'Sem faturamento no período.'; el.appendChild(p); return; }
+  const max = d3.max(rows, r => r.valor);
+  const teto = max <= 0 ? 1 : (max <= 1e6 ? Math.ceil(max / 1e5) * 1e5 : Math.ceil(max / 1e6) * 1e6);
+  const W = el.clientWidth || 800;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('role', 'img').attr('aria-label', 'Colunas com o faturamento de cada subgrupo no período');
+  const col = K3.grad(svg, 'k3-g-col', 0, 1, [[0, '#b9ff5e'], [1, '#0f9e47']]);
+  const y = d3.scaleLinear().domain([Math.min(0, d3.min(rows, r => r.valor)), teto]);
+  const ticks = y.ticks(5);
+  const ml = K3.largura(svg, ticks.map(K3.curto)) + 12;
+  const lnome = K3.largura(svg, rows.map(r => r.subgrupo));
+  const mb = lnome * 0.72 + 16;
+  const H = 260 + mb;
+  svg.attr('height', H);
+  y.range([H - mb, 20]);
+  const x = d3.scaleBand().domain(rows.map(r => r.subgrupo)).range([ml, W - 10]).padding(0.3);
+  svg.append('g').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).tickValues(ticks).tickSize(-(W - ml - 10)).tickFormat(K3.curto)).call(g => g.select('.domain').remove()).call(g => g.selectAll('text').attr('x', -8));
+  const ax = svg.append('g').attr('transform', `translate(0,${H - mb})`).call(d3.axisBottom(x).tickSize(0)).call(g => g.select('.domain').remove());
+  ax.selectAll('text').attr('text-anchor', 'end').attr('transform', 'rotate(-45)').attr('dx', '-0.5em').attr('dy', '0.6em');
+  const t = K3.tip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', r => x(r.subgrupo)).attr('width', x.bandwidth())
+    .attr('y', r => y(Math.max(0, r.valor))).attr('height', r => Math.abs(y(r.valor) - y(0)))
+    .style('fill', r => r.maquina ? col : 'rgba(255,255,255,.35)')
+    .on('mousemove', (ev, r) => t.show([r.subgrupo, K3.brl(r.valor)], ev)).on('mouseleave', () => t.hide());
+  if (x.bandwidth() >= 34) svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'k3-val')
+    .attr('x', r => x(r.subgrupo) + x.bandwidth() / 2).attr('y', r => y(Math.max(0, r.valor)) - 5).attr('text-anchor', 'middle').text(r => K3.curto(r.valor));
+});
+
+function k3Barras(el, rows, cfg){
+  el.replaceChildren();
+  const W = el.clientWidth || 700;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('role', 'img').attr('aria-label', cfg.aria);
+  const fill = K3.grad(svg, 'k3-g-bar-' + cfg.id, 1, 0, [[0, '#0f9e47'], [1, '#b9ff5e']]);
+  const ml = Math.min(W * 0.45, K3.largura(svg, rows.map(cfg.nome)) + 12);
+  const mr = K3.largura(svg, rows.map(cfg.rotulo)) + 10;
+  const linha = 28, H = rows.length * linha + 34;
+  svg.attr('height', H);
+  const x = d3.scaleLinear().domain([0, cfg.max]).range([ml, W - mr]);
+  const y = d3.scaleBand().domain(rows.map(cfg.nome)).range([10, H - 24]).padding(0.25);
+  svg.append('g').attr('transform', `translate(0,${H - 24})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - ml - mr) / 90))).tickSize(-(H - 34)).tickFormat(cfg.tick)).call(g => g.select('.domain').remove()).call(g => g.selectAll('text').attr('y', 8));
+  svg.append('g').selectAll('text').data(rows).join('text').attr('x', ml - 8).attr('y', r => y(cfg.nome(r)) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(cfg.nome);
+  const t = K3.tip(el);
+  cfg.barras(svg, x, y, t, fill);
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'k3-val').attr('x', r => x(Math.min(cfg.max, cfg.fim(r))) + 6).attr('y', r => y(cfg.nome(r)) + y.bandwidth() / 2).attr('dy', '0.35em').text(cfg.rotulo);
+  if (cfg.ref != null) svg.append('line').attr('x1', x(cfg.ref)).attr('x2', x(cfg.ref)).attr('y1', 6).attr('y2', H - 24).style('stroke', '#fff').style('stroke-dasharray', '5 4').style('opacity', 0.8);
+}
+
+dash.draw('taxa-subgrupo', el => {
+  const d = dash.data('taxa_subgrupo');
+  if (!K3.estado(el, d)) return;
+  const rows = d.data || [];
+  const max = Math.max(100, d3.max(rows, r => r.taxa) || 0);
+  k3Barras(el, rows, {
+    id: 'taxa', aria: 'Barras com a taxa de faturamento de cada subgrupo sobre sua capacidade',
+    nome: r => r.subgrupo, rotulo: r => K3.num(r.taxa) + '%', fim: r => Math.max(0, r.taxa), max, ref: 100, tick: v => v + '%',
+    barras: (svg, x, y, t, fill) => svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', x(0)).attr('y', r => y(r.subgrupo)).attr('height', y.bandwidth()).attr('rx', 2).attr('width', r => Math.max(0, x(Math.max(0, r.taxa)) - x(0)))
+      .style('fill', fill)
+      .on('mousemove', (ev, r) => t.show([r.subgrupo, 'Taxa ' + K3.num(r.taxa) + '%', 'Faturado ' + K3.brl(r.faturado), 'Pode faturar ' + K3.brl(r.capacidade)], ev))
+      .on('mouseleave', () => t.hide())
+  });
+});
+
+dash.draw('itens', el => {
+  const d = dash.data('top15_itens');
+  if (!K3.estado(el, d)) return;
+  const rows = d.data || [];
+  const max = d3.max(rows, r => Math.max(r.capacidade, r.faturado)) || 1;
+  k3Barras(el, rows, {
+    id: 'itens', aria: 'Barras com a capacidade e o faturado dos 15 itens de maior capacidade de retorno',
+    nome: r => r.item, rotulo: r => K3.num(r.taxa) + '% · ' + K3.curto(r.faturado), fim: r => Math.max(r.capacidade, r.faturado), max, ref: null, tick: K3.curto,
+    barras: (svg, x, y, t, fill) => {
+      const g = svg.append('g').selectAll('g').data(rows).join('g');
+      g.append('rect').attr('x', x(0)).attr('y', r => y(r.item)).attr('height', y.bandwidth()).attr('rx', 2).attr('width', r => x(r.capacidade) - x(0)).style('fill', 'rgba(255,255,255,.22)');
+      g.append('rect').attr('x', x(0)).attr('y', r => y(r.item) + y.bandwidth() * 0.2).attr('height', y.bandwidth() * 0.6).attr('rx', 2).attr('width', r => Math.max(0, x(Math.max(0, r.faturado)) - x(0))).style('fill', fill);
+      g.append('rect').attr('x', x(0)).attr('y', r => y(r.item)).attr('height', y.bandwidth()).attr('width', r => x(Math.max(r.capacidade, r.faturado)) - x(0)).style('fill', 'transparent')
+        .on('mousemove', (ev, r) => t.show([r.item, r.quantidade + ' unidades', 'Faturado ' + K3.brl(r.faturado), 'Pode faturar ' + K3.brl(r.capacidade), 'Taxa ' + K3.num(r.taxa) + '%'], ev))
+        .on('mouseleave', () => t.hide());
+    }
+  });
+});
+</script>
+
+<script>
+(function(){
+  document.querySelectorAll('.k3-nav button').forEach(b => b.addEventListener('click', () => {
+    const alvo = document.getElementById(b.dataset.alvo);
+    if (alvo) alvo.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }));
+
+  // filtro de período
+  function aplicar(ini, fim){ if (ini > fim) [ini, fim] = [fim, ini]; dash.setParams({inicio: ini, fim: fim}); }
+  document.querySelectorAll('#k3-ini, #k3-fim').forEach(sel => sel.addEventListener('change', () => {
+    const i = document.querySelector('#k3-ini'), f = document.querySelector('#k3-fim');
+    if (i && f) aplicar(i.value, f.value);
+  }));
+  const listaMeses = () => { const d = dash.data('nf_saida_mensal'); return d.status === 'ok' ? d.data.map(r => r.mes).sort() : []; };
+  document.querySelectorAll('.k3-preset').forEach(b => b.addEventListener('click', () => {
+    const par = K3.atalho(b.dataset.preset, listaMeses());
+    if (par) aplicar(par[0], par[1]);
+  }));
+  dash.onData(() => {
+    const {ini, fim} = K3.periodo();
+    const lista = listaMeses();
+    document.querySelectorAll('.k3-preset').forEach(b => {
+      const par = K3.atalho(b.dataset.preset, lista);
+      b.setAttribute('aria-pressed', String(!!par && par[0] === ini && par[1] === fim));
+    });
+    const d = dash.data('nf_saida_mensal');
+    const parcial = d.status === 'ok' && d.data.some(x => x.mes >= ini && x.mes <= fim && Number(x.dias_cobertos) < Number(x.dias_no_mes));
+    document.querySelectorAll('#k3-nota-parcial').forEach(n => { n.hidden = !parcial; });
+  });
+})();
+</script>

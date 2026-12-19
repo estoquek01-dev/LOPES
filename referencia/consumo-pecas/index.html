@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K3 · Consumo de Peças</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F5F5;--card:#fff;--ink:#0D0D0D;--ink2:#4a4a4a;--mute:#8a8a8a;--line:#e6e6e6;--acc:#FF6600;--acc2:#fff0e5;
+--ok:#14804a;--okb:#e2f5ea;--info:#1d5fbf;--infob:#e3edfb;--warn:#a35a00;--warnb:#fff1dc;--bad:#c22a3a;--badb:#fde6e8;--muteb:#f0f0f0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:#000;color:#fff;border-bottom:4px solid var(--acc);position:sticky;top:0;z-index:10}
+.top-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 20px}
+.top img{height:30px;display:block}
+.top h1{font-size:17px;margin:0;font-weight:600;letter-spacing:-.2px}
+.tabs{display:flex;gap:4px;margin-left:12px}
+.tabs button{background:none;border:0;color:#bbb;font-weight:600;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;gap:8px;align-items:center}
+.tabs button.on{background:#1c1c1c;color:#fff;box-shadow:inset 0 -3px 0 var(--acc)}
+.tabs .n{background:var(--acc);color:#fff;border-radius:999px;font-size:11.5px;padding:1px 7px}
+.sp{flex:1}
+.sync{font-size:12px;color:#aaa;text-align:right;line-height:1.3}
+.sync b{color:#fff;font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card h2{margin:0 0 2px;font-size:18px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.f .full{grid-column:1/-1}
+label.l{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink2);min-width:0}
+input.i,select.i,textarea.i{border:1px solid #d8d8d8;border-radius:9px;padding:10px 12px;font-size:15px;background:#fff;width:100%;min-width:0;font-weight:400;color:var(--ink)}
+input.i:focus,select.i:focus,textarea.i:focus{outline:2px solid #ffc199;border-color:var(--acc)}
+.big{font-size:20px!important;letter-spacing:.06em;font-weight:600!important}
+.ro{border:1px dashed #d8d8d8;border-radius:9px;padding:9px 12px;min-height:44px;font-size:13.5px;background:#fafafa;line-height:1.45;font-weight:400;color:var(--ink)}
+.ro b{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid #d8d8d8;background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink2)}
+.chips button.on{background:#0D0D0D;border-color:#0D0D0D;color:#fff}
+.chips.g button.on[data-v="1"]{background:#2E9E6B;border-color:#2E9E6B}
+.chips.g button.on[data-v="2"]{background:#d99a00;border-color:#d99a00}
+.chips.g button.on[data-v="3"]{background:#e2561a;border-color:#e2561a}
+.chips.g button.on[data-v="4"]{background:#c22a3a;border-color:#c22a3a}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fcfcfc}
+.hint{font-size:13px;color:var(--ink2);line-height:1.45}
+.note{padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.45}
+.note.info{background:var(--infob);color:var(--info)}.note.warn{background:var(--warnb);color:var(--warn)}.note.bad{background:var(--badb);color:var(--bad)}.note.ok{background:var(--okb);color:var(--ok)}
+.btn{border:1px solid #d8d8d8;background:#fff;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.lg{padding:13px 22px;font-size:16px}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:default}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+.list{display:flex;flex-direction:column;gap:8px}
+.it{border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.it .t{font-weight:600;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .m{font-size:12.5px;color:var(--mute);grid-column:1/2}
+.it .a{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.bd{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.bd.Aguardando{background:var(--warnb);color:var(--warn)}.bd.Lançado{background:var(--okb);color:var(--ok)}.bd.Erro{background:var(--badb);color:var(--bad)}.bd.Cancelado,.bd.Removido{background:var(--muteb);color:var(--ink2)}.bd.Processando{background:var(--infob);color:var(--info)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi .k{font-size:13px;color:var(--ink2);font-weight:600}.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.5px;margin-top:2px}.kpi .s{font-size:12.5px;color:var(--mute)}
+.os{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:12px;overflow:hidden}
+.os-h{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;flex-wrap:wrap}
+.os-h .n{font-weight:800;font-size:17px}
+.os-h .d{font-size:13px;color:var(--ink2);margin-top:2px}
+.os-h .vv{margin-left:auto;text-align:right}
+.os-h .vv b{font-size:18px}
+.os table{width:100%;border-collapse:collapse;font-size:13.5px}
+.os th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);background:#fafafa;padding:8px 16px;border-top:1px solid var(--line)}
+.os td{padding:8px 16px;border-top:1px solid var(--line)}
+.os td.r,.os th.r{text-align:right}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+.modal-w{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:16px;width:min(480px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 4px}
+#toast{position:fixed;right:20px;top:76px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.tt{background:#0D0D0D;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tt.ok{background:#14804a}.tt.bad{background:#c22a3a}
+.hide{display:none!important}
+.muted{color:var(--mute)}
+.bd.Conf{background:var(--okb);color:var(--ok)}.bd.Pronta{background:#0D0D0D;color:#fff}.bd.Falta{background:var(--warnb);color:var(--warn)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.conf-bar{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.conf-bar .l{min-width:260px;flex:1}
+.fin{position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:6px}
+.cart{border:2px solid var(--acc);border-radius:12px;padding:16px;background:var(--acc2);margin-top:18px}
+.cart h3{margin:0 0 10px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.cart h3 .cn{background:var(--acc);color:#fff;border-radius:999px;font-size:12px;padding:2px 9px;font-weight:700}
+.ci{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,102,0,.18);font-size:13.5px}
+.ci:last-child{border:0}
+.ci .cit{flex:1}
+.ci .cit b{font-weight:700}
+.ci .cid{font-size:12px;color:var(--mute)}
+.qtd{display:flex;gap:6px;align-items:stretch}
+.qtd .i{flex:1;text-align:center}
+.qtd .btn{width:52px;flex:0 0 52px;padding:0;font-size:22px;line-height:1}
+.token-f{max-width:160px;text-align:center;letter-spacing:.2em;font-weight:700!important;font-size:18px!important}
+.login-w{position:fixed;inset:0;background:#0D0D0D;display:grid;place-items:center;z-index:70;padding:16px}
+.login{background:#fff;border-radius:16px;width:min(380px,100%);padding:28px 26px;border-top:5px solid var(--acc)}
+.login img{height:34px;display:block;margin-bottom:14px}
+.login h2{margin:0 0 4px;font-size:20px}
+.login .f{grid-template-columns:1fr;margin-top:14px}
+.usr{display:flex;align-items:center;gap:10px;color:#ddd;font-size:13px}
+.usr b{color:#fff;font-weight:600}
+.usr button{background:#1c1c1c;border:1px solid #333;color:#fff;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}.top-in{flex-wrap:wrap;gap:8px}.tabs{margin-left:0;order:3;width:100%}.sync{display:none}.f{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <img src="img/logo-k3.png" alt="K3 Locações">
+  <h1>Consumo de Peças</h1>
+  <nav class="tabs" id="tabs">
+    <button data-t="retirar" class="on">Retirar peças</button>
+    <button data-t="os">OS abertas <span class="n hide" id="nOs"></span></button>
+  </nav>
+  <div class="sp"></div>
+  <div class="sync" id="sync"></div>
+  <div class="usr hide" id="usrBox"><span>Olá, <b id="usrNome"></b></span><button id="btnSair" type="button">Sair</button></div>
+</div></header>
+<div class="login-w" id="loginW">
+  <form class="login" id="loginF" autocomplete="off">
+    <img src="img/logo-k3.png" alt="K3 Locações">
+    <h2>Consumo de Peças</h2>
+    <p class="sub" style="margin:0">Entre com seu usuário e senha.</p>
+    <div class="f">
+      <label class="l">Usuário<input class="i" id="lgU" autocapitalize="none" spellcheck="false" placeholder="nome.sobrenome" required></label>
+      <label class="l">Senha<input class="i" id="lgS" type="password" required></label>
+      <div class="hint" id="lgMsg"></div>
+      <button class="btn p lg" type="submit" id="lgBtn">Entrar</button>
+    </div>
+  </form>
+</div>
+<main>
+  <div id="banner"></div>
+  <section id="v-retirar">
+    <div class="grid">
+      <div class="card">
+        <h2>Retirar peças</h2>
+        <p class="sub">Adicione os itens ao carrinho e envie. O lançamento no Tecnicon é feito pelo sistema.</p>
+        <form id="fm" class="f" autocomplete="off">
+          <label class="l full">Quem está retirando *
+            <select class="i" id="fFunc" required><option value="">Escolha seu nome</option></select>
+          </label>
+          <label class="l">Código da peça *
+            <input class="i big" id="fCod" list="dlPec" inputmode="numeric" placeholder="Ex.: 85397" required>
+          </label>
+          <div class="l">Quantidade *
+            <div class="qtd">
+              <button class="btn" type="button" data-q="-1" aria-label="Diminuir quantidade">−</button>
+              <input class="i big" id="fQtd" type="number" min="0.001" step="any" value="1" required aria-label="Quantidade">
+              <button class="btn" type="button" data-q="1" aria-label="Aumentar quantidade">+</button>
+            </div>
+          </div>
+          <div class="full ro" id="fPeca">Digite o código para ver o nome e o saldo.</div>
+          <div class="l full">Destino *
+            <div class="chips" id="fDest">
+              <button type="button" data-v="maquina">Máquina</button>
+              <button type="button" data-v="1001">Consumíveis</button>
+              <button type="button" data-v="1006">EPI</button>
+              <button type="button" data-v="1002">Manut. veículos</button>
+            </div>
+          </div>
+          <div class="full box hide" id="boxMaq">
+            <div class="f">
+              <label class="l full">Máquina *
+                <input class="i" id="fMaq" list="dlMaq" placeholder="Código, patrimônio ou nome (ex.: PTA047, 347)">
+              </label>
+              <div class="full" id="maqInfo"></div>
+              <div class="full hide" id="osNova">
+                <div class="f">
+                  <div class="l">Atendimento *<div class="chips" id="fAt"><button type="button" data-v="Interno">Interno</button><button type="button" data-v="Externo">Externo</button></div></div>
+                  <div class="l">Manutenção *<div class="chips" id="fMan"><button type="button" data-v="Corretiva">Corretiva</button><button type="button" data-v="Preventiva">Preventiva</button></div></div>
+                  <div class="l full">Gravidade *<div class="chips g" id="fGrav"><button type="button" data-v="1">Leve · 72h</button><button type="button" data-v="2">Média · 48h</button><button type="button" data-v="3">Grave · 24h</button><button type="button" data-v="4">Gravíssimo · 8h</button></div></div>
+                  <div class="l full">Tipo de serviço *<div class="chips" id="fServ"><button type="button" data-v="1">Mecânico</button><button type="button" data-v="2">Elétrico</button><button type="button" data-v="3">Hidráulico</button><button type="button" data-v="58">Revisão</button></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <label class="l full">Observação (opcional)
+            <input class="i" id="fObs" maxlength="120" placeholder="Ex.: cliente, defeito encontrado">
+          </label>
+          <div class="full foot">
+            <span class="hint" id="fResumo"></span>
+            <button class="btn p lg" type="submit" id="fBtn">➕ Adicionar ao carrinho</button>
+          </div>
+        </form>
+        <div id="carrinho" class="cart hide">
+          <h3>🛒 Carrinho <span class="cn" id="cartN">0</span></h3>
+          <div id="cartList"></div>
+          <div class="foot" style="margin-top:12px">
+            <button class="btn sm" id="cartLimpar" type="button">Limpar carrinho</button>
+            <button class="btn p lg" id="cartEnviar" type="button">Enviar todas as retiradas</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Retiradas de hoje</h2>
+        <p class="sub" id="hojeSub">Pode alterar ou remover itens até as 18h.</p>
+        <div class="list" id="hoje"></div>
+      </div>
+    </div>
+  </section>
+  <section id="v-os" class="hide">
+    <div class="kpis">
+      <div class="kpi"><div class="k">OS abertas</div><div class="v" id="kOs">0</div><div class="s" id="kOsS"></div></div>
+      <div class="kpi"><div class="k">Valor em aberto</div><div class="v" id="kVal">R$ 0</div><div class="s">Soma das OS abertas no Tecnicon</div></div>
+      <div class="kpi"><div class="k">Itens aguardando lançamento</div><div class="v" id="kPend">0</div><div class="s">Enviados aqui, ainda não lançados</div></div>
+    </div>
+    <div id="osNote"></div>
+    <div id="confBar" class="conf-bar hide">
+      <label class="l">Quem está conferindo *
+        <select class="i" id="fConf" disabled><option value="">Escolha o estoquista</option></select>
+      </label>
+      <label class="l" style="min-width:180px;flex:0">Token de confirmação *
+        <input class="i token-f" id="fToken" placeholder="000000" maxlength="6" autocomplete="off" inputmode="numeric" pattern="[0-9]*">
+        <span class="hint" style="font-weight:400">Solicite o token ao responsável</span>
+      </label>
+      <div class="hint" id="confResumo" style="flex:2;min-width:240px"></div>
+    </div>
+    <div id="osList"></div>
+    <div id="finBar" class="fin hide"></div>
+  </section>
+</main>
+<datalist id="dlFunc"></datalist><datalist id="dlPec"></datalist><datalist id="dlMaq"></datalist>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const qf=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:3});
+const pad=n=>String(n).padStart(2,'0');
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const hora=iso=>{const d=new Date(iso);return pad(d.getHours())+':'+pad(d.getMinutes());};
+const dataBR=iso=>{if(!iso)return'';const d=new Date(iso);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());};
+const antes18=()=>new Date().getHours()<18;
+const CONF_LIVRE=['matheus.escobar'];
+const modoConf=()=>{if(S&&S.tokenValido&&S.tokenValido.liberarAgora)return true;if(S&&S.user&&(S.user.confLivre||CONF_LIVRE.includes(S.user.login)))return true;const d=new Date();return d.getHours()>18||(d.getHours()===18&&d.getMinutes()>=10);};
+const ESTOQUISTAS=['41','390','16','567'];
+const CRS={'1001':94,'1002':94,'1006':5};
+const DEST={maquina:'Máquina','1001':'Consumíveis','1002':'Manut. veículos','1005':'Ferramentas (não usar)','1006':'EPI'};
+const GRAV={1:'Leve 72h',2:'Média 48h',3:'Grave 24h',4:'Gravíssimo 8h'};
+const SERV={1:'Mecânico',2:'Elétrico',3:'Hidráulico',58:'Revisão'};
+const MOTIVOS=['Devolução de peça','Erro de preenchimento','Peça errada','Outro'];
+
+const S={ref:null,pedidos:[],sync:null,db:null,uid:null,mode:'carregando',tab:'retirar',conf:{},fech:null,confPor:null,
+  carrinho:[],tokenValido:null,user:null,
+  f:{func:null,peca:null,qtd:1,dest:null,maq:null,at:null,man:null,grav:null,serv:null}};
+
+function toast(m,k){const t=document.createElement('div');t.className='tt '+(k||'');t.textContent=m;$('toast').appendChild(t);setTimeout(()=>t.remove(),3800);}
+
+/* ---------- referência (Tecnicon) ---------- */
+const idx={pec:new Map(),maq:new Map(),fun:new Map()};
+async function loadRef(){
+  const r=await fetch('dados/ref.json',{cache:'no-store'});S.ref=await r.json();
+  S.ref.pecas.forEach(p=>idx.pec.set(String(p[0]),p));
+  S.ref.maquinas.forEach(m=>idx.maq.set(String(m[0]),m));
+  S.ref.funcionarios.forEach(f=>idx.fun.set(String(f[0]),f));
+  $('fConf').innerHTML='<option value="">Escolha o estoquista</option>'+ESTOQUISTAS.map(c=>idx.fun.get(c)).filter(Boolean).map(f=>`<option value="${f[0]}">${esc(f[1])}</option>`).join('');
+  if(S.confPor&&!ESTOQUISTAS.includes(String(S.confPor[0])))S.confPor=null;
+  $('fFunc').innerHTML='<option value="">Escolha seu nome</option>'+S.ref.funcionarios.slice().sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'pt-BR')).map(f=>`<option value="${esc(f[0])}">${esc(f[1])}</option>`).join('');
+  $('dlPec').innerHTML=S.ref.pecas.map(p=>`<option value="${p[0]}">${esc(p[2])}</option>`).join('');
+  const ms=S.ref.maquinas.slice().sort((a,b)=>b[4]-a[4]||String(a[2]||a[1]).localeCompare(String(b[2]||b[1])));
+  $('dlMaq').innerHTML=ms.map(m=>`<option value="${m[0]} - ${esc(m[1])}${m[2]&&!m[1].includes(m[2])?' ('+esc(m[2])+')':''}">`).join('');
+}
+/* lista de peças do banco (sync/pecas), mantida igual ao relatório 2304 do local 16 */
+function aplicarPecas(lista){
+  if(!Array.isArray(lista)||!lista.length)return;
+  S.ref.pecas=lista;idx.pec=new Map();lista.forEach(p=>idx.pec.set(String(p[0]),p));
+  $('dlPec').innerHTML=lista.map(p=>`<option value="${p[0]}">${esc(p[2])}</option>`).join('');
+  const c=$('fCod').value.trim();if(c)S.f.peca=idx.pec.get(c)||null;
+}
+const maqNome=m=>m?(m[1]+(m[2]&&!m[1].includes(m[2])?' ('+m[2]+')':'')):'';
+function findMaq(txt){
+  txt=String(txt||'').trim();if(!txt)return null;
+  const n=txt.match(/^(\d+)/);if(n&&idx.maq.has(n[1]))return idx.maq.get(n[1]);
+  const u=txt.toUpperCase();
+  const byAb=S.ref.maquinas.filter(m=>(m[2]||'').toUpperCase()===u);
+  if(byAb.length){byAb.sort((a,b)=>b[4]-a[4]);return byAb[0];}
+  const byName=S.ref.maquinas.filter(m=>m[1].toUpperCase()===u);return byName.length===1?byName[0]:null;
+}
+function findFunc(txt){const u=String(txt||'').trim().toUpperCase();const m=S.ref.funcionarios.filter(f=>String(f[1]).trim().toUpperCase()===u);return m.length===1?m[0]:null;}
+
+/* ---------- saldos e OS ---------- */
+function reservadoAqui(cod){
+  const db=S.pedidos.filter(p=>p.tipo==='consumo'&&String(p.codigo)===String(cod)&&(p.status==='Aguardando'||p.status==='Processando')).reduce((s,p)=>s+(+p.qtd||0),0);
+  const cart=S.carrinho.filter(c=>String(c.codigo)===String(cod)).reduce((s,c)=>s+(+c.qtd||0),0);
+  return db+cart;
+}
+function saldoBase(cod){const s=S.sync&&S.sync.saldos&&S.sync.saldos[cod];if(s!=null)return +s;const p=idx.pec.get(String(cod));return p?+p[3]:0;}
+/* itens já lançados em OS abertas: o Tecnicon só baixa o estoque quando a OS é fechada */
+function emOSAberta(cod){return osAbertas().reduce((s,o)=>s+(o.itens||[]).filter(i=>String(i.codigo)===String(cod)).reduce((t,i)=>t+(+i.qtd||0),0),0);}
+function disponivel(cod){return saldoBase(cod)-emOSAberta(cod)-reservadoAqui(cod);}
+function osAbertas(){return (S.sync&&Array.isArray(S.sync.osAbertas))?S.sync.osAbertas:[];}
+function osDaMaquina(c){return osAbertas().find(o=>String(o.cmaq)===String(c));}
+function pendenteDaMaquina(c){return S.pedidos.find(p=>p.tipo==='consumo'&&p.destino==='maquina'&&p.maquina&&String(p.maquina.c)===String(c)&&p.status!=='Cancelado'&&p.status!=='Erro'&&!p.osNumero&&!p.osRef&&p.dia===hojeISO()&&p.status!=='Removido');}
+
+/* ---------- formulário ---------- */
+function setChips(id,val){[...$(id).querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.v===String(val)));}
+function renderForm(){
+  const f=S.f;
+  $('fFunc').value=f.func?String(f.func[0]):'';
+  const p=f.peca;
+  if(!$('fCod').value.trim())$('fPeca').innerHTML='Digite o código para ver o nome e o saldo.';
+  else if(!p)$('fPeca').innerHTML='<span style="color:var(--bad)">Código não encontrado no estoque de peças (local 16) ou sem saldo.</span>';
+  else{const d=disponivel(p[0]);$('fPeca').innerHTML=`<b>${esc(p[2])}</b> <span class="muted">· ${esc(p[4])}${p[1]?' · ref. '+esc(p[1]):''}</span><br>Disponível: <b style="color:${d>0?'var(--ok)':'var(--bad)'}">${qf(d)} ${esc(p[4])}</b>${emOSAberta(p[0])?` <span class="muted">(${qf(emOSAberta(p[0]))} em OS aberta)</span>`:''}${reservadoAqui(p[0])?` <span class="muted">(${qf(reservadoAqui(p[0]))} já pedidos/no carrinho)</span>`:''}`;}
+  setChips('fDest',f.dest);
+  $('boxMaq').classList.toggle('hide',f.dest!=='maquina');
+  let info='',nova=false;
+  if(f.dest==='maquina'){
+    if(!f.maq)info=$('fMaq').value.trim()?'<div class="note bad">Máquina não encontrada. Use o código ou escolha da lista.</div>':'';
+    else{
+      const os=osDaMaquina(f.maq[0]),pend=pendenteDaMaquina(f.maq[0]);
+      if(os)info=`<div class="note ok">Esta máquina já tem a <b>OS ${esc(os.numero)}</b> aberta (${esc(os.obs||'')}). A peça entra nessa OS.</div>`;
+      else if(pend)info=`<div class="note ok">Já existe uma OS sendo aberta para esta máquina hoje (${esc(pend.manutencao)} ${pend.atendimento==='Externo'?'externa':'interna'}, ${esc(GRAV[pend.gravidade]||'')}). A peça entra nela.</div>`;
+      else{nova=true;info='<div class="note info">Sem OS aberta para esta máquina: uma nova OS será criada no Tecnicon.</div>';}
+    }
+  }
+  $('maqInfo').innerHTML=info;$('osNova').classList.toggle('hide',!nova);
+  setChips('fAt',f.at);setChips('fMan',f.man);setChips('fGrav',f.grav);setChips('fServ',f.serv);
+  S.f.nova=nova;
+  let r='';
+  if(f.dest&&f.dest!=='maquina')r=`Consumo interno · ${DEST[f.dest]} · CIOF ${f.dest} · CR ${CRS[f.dest]}`;
+  else if(f.dest==='maquina'&&f.maq&&nova&&f.man&&f.at)r=`Nova OS: ${f.man} ${f.at==='Externo'?'externa':'interna'} ${maqNome(f.maq)}`;
+  $('fResumo').textContent=r;
+}
+function validar(){
+  const f=S.f;
+  if(!f.func)return'Informe quem está retirando (escolha da lista).';
+  if(!f.peca)return'Informe um código de peça válido.';
+  const q=+$('fQtd').value;if(!(q>0))return'Informe a quantidade.';
+  if(q>disponivel(f.peca[0]))return`Saldo insuficiente: disponível ${qf(disponivel(f.peca[0]))} ${f.peca[4]}.`;
+  if(!f.dest)return'Escolha o destino.';
+  if(!CRS[f.dest]&&f.dest!=='maquina')return'Destino inválido.';
+  if(f.dest==='maquina'){if(!f.maq)return'Escolha a máquina.';if(f.nova){if(!f.at)return'Informe se o atendimento é interno ou externo.';if(!f.man)return'Informe se é corretiva ou preventiva.';if(!f.grav)return'Escolha a gravidade.';if(!f.serv)return'Escolha o tipo de serviço.';}}
+  return null;
+}
+
+/* ---------- carrinho ---------- */
+function adicionarAoCarrinho(e){
+  e.preventDefault();
+  const err=validar();if(err){toast(err,'bad');return;}
+  const f=S.f,q=+$('fQtd').value;
+  const item={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
+    func:{c:f.func[0],n:f.func[1]},codigo:f.peca[0],produto:f.peca[2],un:f.peca[4],qtd:q,destino:f.dest,obs:$('fObs').value.trim()};
+  if(f.dest==='maquina'){
+    item.maquina={c:f.maq[0],n:f.maq[1],ab:f.maq[2]||'',g:f.maq[3]};
+    const os=osDaMaquina(f.maq[0]),pend=pendenteDaMaquina(f.maq[0]);
+    if(os)item.osRef=os.numero;
+    else if(pend){['atendimento','manutencao','gravidade','servico'].forEach(k=>item[k]=pend[k]);item.mesmaOSde=pend.id;}
+    else{item.atendimento=f.at;item.manutencao=f.man;item.gravidade=+f.grav;item.servico=+f.serv;}
+  }else{item.ciof=+f.dest;item.cr=CRS[f.dest];}
+  S.carrinho.push(item);
+  try{localStorage.setItem('k3c-func',JSON.stringify(f.func));}catch(x){}
+  toast('Adicionado ao carrinho: '+qf(q)+' × '+f.peca[2],'ok');
+  $('fCod').value='';$('fQtd').value=1;$('fObs').value='';S.f.peca=null;
+  renderCarrinho();renderForm();$('fCod').focus();
+}
+function renderCarrinho(){
+  const c=S.carrinho;
+  $('carrinho').classList.toggle('hide',!c.length);
+  $('cartN').textContent=c.length;
+  $('cartList').innerHTML=c.map((it,i)=>{
+    const dest=it.destino==='maquina'?maqNome([0,it.maquina.n,it.maquina.ab]):DEST[it.destino];
+    return '<div class="ci"><div class="cit"><b>'+qf(it.qtd)+' '+esc(it.un)+'</b> · '+esc(it.produto)+'<div class="cid">'+esc(it.func.n)+' · '+esc(dest)+(it.obs?' · '+esc(it.obs):'')+'</div></div><button class="btn sm" data-rmcart="'+i+'" type="button">✕</button></div>';
+  }).join('');
+}
+async function enviarCarrinho(){
+  if(!S.carrinho.length){toast('Carrinho vazio.','bad');return;}
+  const b=$('cartEnviar');b.disabled=true;b.textContent='Enviando…';
+  let ok=0,erros=0;
+  for(const item of S.carrinho){
+    const now=new Date();
+    const ped={tipo:'consumo',dia:hojeISO(),criadoEm:now.toISOString(),criadoPor:S.uid||'',status:'Aguardando',
+      func:item.func,codigo:item.codigo,produto:item.produto,un:item.un,qtd:item.qtd,destino:item.destino,obs:item.obs,historico:[]};
+    if(item.destino==='maquina'){
+      ped.maquina=item.maquina;
+      if(item.osRef)ped.osRef=item.osRef;
+      else if(item.mesmaOSde){['atendimento','manutencao','gravidade','servico'].forEach(k=>ped[k]=item[k]);ped.mesmaOSde=item.mesmaOSde;}
+      else{ped.atendimento=item.atendimento;ped.manutencao=item.manutencao;ped.gravidade=+item.gravidade;ped.servico=+item.servico;}
+    }else{ped.ciof=item.ciof;ped.cr=item.cr;}
+    try{await salvar(ped);ok++;}catch(x){erros++;toast('Erro no item '+item.produto+': '+(x.message||x.code||x),'bad');}
+  }
+  if(ok)toast(ok+' retirada(s) enviada(s)','ok');
+  S.carrinho=[];renderCarrinho();renderAll();
+  b.disabled=false;b.textContent='Enviar todas as retiradas';
+}
+
+/* ---------- persistência ---------- */
+function newId(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+async function salvar(p){
+  const id=p.id||newId();const body=Object.assign({},p);delete body.id;
+  if(S.db){await S.db.collection('pedidos').doc(id).set(body);}
+  else{const i=S.pedidos.findIndex(x=>x.id===id);const n=Object.assign({id},body);if(i>=0)S.pedidos[i]=n;else S.pedidos.push(n);renderAll();}
+  return id;
+}
+
+/* ---------- alterar / remover ---------- */
+function alterar(p){
+  if(!ehEstoque()){toast('Seu usuário não pode alterar retiradas.','bad');return;}
+  if(!antes18()){toast('Depois das 18h as OS são encerradas. Fale com o responsável.','bad');return;}
+  const w=document.createElement('div');w.className='modal-w';
+  w.innerHTML=`<div class="modal"><h3>Alterar retirada</h3><p class="sub">${esc(p.produto)} · ${qf(p.qtd)} ${esc(p.un)} · ${esc(p.destino==='maquina'?maqNome([0,p.maquina.n,p.maquina.ab]):DEST[p.destino])}</p>
+  <div class="f"><label class="l">Nova quantidade<input class="i" id="mQ" type="number" min="0" step="any" value="${p.qtd}"></label>
+  <label class="l">Motivo *<select class="i" id="mM"><option value=""></option>${MOTIVOS.map(m=>`<option>${m}</option>`).join('')}</select></label>
+  <label class="l full">Observação<input class="i" id="mO" maxlength="120"></label>
+  <p class="hint full" style="margin:0">Quantidade 0 remove o item.${p.status==='Lançado'?' Como já foi lançado no Tecnicon, a alteração será feita lá pelo sistema.':''}</p></div>
+  <div class="foot" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="mC">Cancelar</button><button class="btn p" id="mS">Salvar</button></div></div>`;
+  document.body.appendChild(w);
+  w.addEventListener('mousedown',e=>{if(e.target===w)w.remove();});
+  w.querySelector('#mC').onclick=()=>w.remove();
+  w.querySelector('#mS').onclick=async()=>{
+    const q=+w.querySelector('#mQ').value,mot=w.querySelector('#mM').value,obs=w.querySelector('#mO').value.trim();
+    if(!mot){toast('Informe o motivo.','bad');return;}
+    if(!(q>=0)||q===+p.qtd){toast('Informe uma quantidade diferente.','bad');return;}
+    if(q>+p.qtd&&q-p.qtd>disponivel(p.codigo)){toast('Saldo insuficiente para aumentar.','bad');return;}
+    const h=(p.historico||[]).concat([{em:new Date().toISOString(),de:+p.qtd,para:q,motivo:mot,obs}]);
+    try{
+      if(p.status==='Aguardando'){await salvar(Object.assign({},p,{qtd:q,status:q===0?'Removido':'Aguardando',historico:h}));}
+      else{
+        await salvar(Object.assign({},p,{historico:h,alteracaoPendente:{qtd:q,motivo:mot,obs}}));
+        await salvar({tipo:'alteracao',dia:hojeISO(),criadoEm:new Date().toISOString(),criadoPor:S.uid||'',status:'Aguardando',refId:p.id,osNumero:p.osNumero||p.osRef||'',codigo:p.codigo,produto:p.produto,un:p.un,qtdAnterior:+p.qtd,qtdNova:q,motivo:mot,obs,func:p.func,destino:p.destino});
+      }
+      toast(q===0?'Item removido':'Alteração registrada','ok');w.remove();
+    }catch(x){toast('Erro: '+(x.message||x.code||x),'bad');}
+  };
+}
+
+/* ---------- login ---------- */
+const ehEstoque=()=>!!(S.user&&S.user.perfil==='estoque');
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function aplicarPerfil(){
+  const u=S.user,on=!!u;
+  $('loginW').classList.toggle('hide',on);$('usrBox').classList.toggle('hide',!on);
+  if(!on)return;
+  $('usrNome').textContent=u.nome;
+  const fu=idx.fun.get(String(u.cod));
+  S.f.func=fu||null;
+  $('fFunc').disabled=!ehEstoque();
+  S.confPor=ehEstoque()&&fu&&ESTOQUISTAS.includes(String(u.cod))?fu:null;
+  const bOs=$('tabs').querySelector('[data-t="os"]');bOs.classList.toggle('hide',!ehEstoque());
+  if(!ehEstoque()&&S.tab==='os')bOs.previousElementSibling.click();
+  renderAll();
+}
+async function entrar(e){
+  e.preventDefault();
+  const login=$('lgU').value.trim().toLowerCase(),senha=$('lgS').value;
+  if(!S.db){$('lgMsg').innerHTML='<span style="color:var(--bad)">Base indisponível. Tente novamente em instantes.</span>';return;}
+  $('lgBtn').disabled=true;$('lgMsg').textContent='Verificando…';
+  try{
+    const d=await S.db.doc('usuarios/'+login.replace(/[^\w.-]/g,'')).get();
+    const u=d.exists?d.data():null;
+    if(!u||u.ativo===false||await sha256(u.salt+senha)!==u.hash){$('lgMsg').innerHTML='<span style="color:var(--bad)">Usuário ou senha inválidos.</span>';}
+    else{S.user={login,nome:u.nome,cod:u.cod,perfil:u.perfil,confLivre:u.confLivre===true};try{localStorage.setItem('k3c-user',JSON.stringify(S.user));}catch(x){}$('lgS').value='';$('lgMsg').textContent='';aplicarPerfil();}
+  }catch(x){$('lgMsg').innerHTML='<span style="color:var(--bad)">Erro ao entrar: '+esc(x.message||x.code||x)+'</span>';}
+  $('lgBtn').disabled=false;
+}
+function sair(){S.user=null;S.confPor=null;S.f.func=null;S.carrinho=[];try{localStorage.removeItem('k3c-user');}catch(x){}$('fFunc').value='';renderCarrinho();aplicarPerfil();$('lgU').focus();}
+
+/* ---------- render ---------- */
+function linhaPedido(p,showAlt){
+  const dest=p.destino==='maquina'?maqNome([0,p.maquina.n,p.maquina.ab]):DEST[p.destino];
+  const os=p.osNumero?'OS '+p.osNumero:p.osRef?'OS '+p.osRef:p.destino==='maquina'?'OS a abrir':'Consumo interno';
+  const st=p.alteracaoPendente&&p.status==='Lançado'?'Aguardando':p.status;
+  return `<div class="it"><div class="t">${qf(p.qtd)} ${esc(p.un)} · ${esc(p.produto)}</div>
+  <div class="m">${hora(p.criadoEm)} · ${esc(p.func&&p.func.n)} · ${esc(dest)} · ${esc(os)}${p.nf?' · NF '+esc(p.nf):''}${p.erro?' · <span style="color:var(--bad)">'+esc(p.erro)+'</span>':''}${p.alteracaoPendente?' · alteração pedida: '+qf(p.alteracaoPendente.qtd):''}</div>
+  <div class="a"><span class="bd ${esc(st)}">${esc(st==='Lançado'?'Lançado':st)}</span>${showAlt&&ehEstoque()&&antes18()&&p.status!=='Removido'&&p.status!=='Cancelado'&&p.status!=='Erro'&&!p.alteracaoPendente?`<button class="btn sm" data-alt="${esc(p.id)}">Alterar</button>`:''}</div></div>`;
+}
+function renderHoje(){
+  const h=S.pedidos.filter(p=>p.tipo==='consumo'&&p.dia===hojeISO()&&(ehEstoque()||(S.user&&p.func&&String(p.func.c)===String(S.user.cod)))).sort((a,b)=>a.criadoEm<b.criadoEm?1:-1);
+  $('hoje').innerHTML=h.length?h.map(p=>linhaPedido(p,true)).join(''):'<div class="empty">Nenhuma retirada hoje.</div>';
+  $('hojeSub').textContent=antes18()?'Pode alterar ou remover itens até as 18h.':'Após as 18h as OS são encerradas; alterações só com o responsável.';
+}
+/* ---------- conferência (após 18h10) ---------- */
+function itensComChave(o){const occ={};return (o.itens||[]).map(i=>{const k0=String(o.numero)+'_'+String(i.codigo);occ[k0]=(occ[k0]||0)+1;return Object.assign({},i,{key:(hojeISO()+'_'+k0+'_'+occ[k0]).replace(/[^\w-]/g,'')});});}
+function statusConf(g){
+  if(!g.os)return{ok:false,motivo:'OS ainda não aberta no Tecnicon'};
+  const it=itensComChave(g.os);
+  if(g.pend.length)return{ok:false,motivo:'Tem item aguardando lançamento',n:it.filter(i=>S.conf[i.key]).length,t:it.length};
+  if(!it.length)return{ok:false,motivo:'OS sem itens',n:0,t:0};
+  const n=it.filter(i=>S.conf[i.key]).length;
+  return{ok:n===it.length,motivo:n===it.length?'':'Faltam '+(it.length-n)+' item(ns) a confirmar',n,t:it.length};
+}
+function tokenOk(tk){const t=S.tokenValido;if(!t||!tk||!S.confPor)return false;if(t.token&&tk===String(t.token))return true;const pu=t.porUsuario||{};return pu[String(S.confPor[0])]!=null&&tk===String(pu[String(S.confPor[0])]);}
+function liberadas(){return S.fech&&Array.isArray(S.fech.os)?S.fech.os.map(o=>String(o.numero)):[];}
+function jaLiberada(o){if(!o||!S.fech||S.fech.status!=='Liberado'||!Array.isArray(S.fech.os))return false;const l=S.fech.os.find(x=>String(x.numero)===String(o.numero));if(!l)return false;return (l.itens||[]).length>=itensComChave(o).length;}
+async function toggleConf(key,osn,item){
+  if(!ehEstoque()){toast('Seu usuário não pode confirmar retiradas.','bad');return;}
+  if(!S.db){toast('Modo demonstração: nada é salvo.','bad');return;}
+  if(!S.confPor){toast('Escolha o estoquista que está conferindo.','bad');$('fConf').focus();return;}
+  const tk=$('fToken').value.trim();
+  if(!tk){toast('Digite o token de confirmação.','bad');$('fToken').focus();return;}
+  if(!tokenOk(tk)){toast('Token inválido para este usuário. Solicite o token correto ao responsável.','bad');return;}
+  {const og=osAbertas().find(x=>String(x.numero)===String(osn));if(jaLiberada(og)){toast('Esta OS já foi liberada para fechamento.','bad');return;}}
+  try{
+    const ref=S.db.collection('conferencia').doc(key);
+    if(S.conf[key])await ref.delete();
+    else await ref.set({dia:hojeISO(),os:String(osn),codigo:item.codigo,produto:item.produto||'',qtd:+item.qtd||0,por:{c:S.confPor[0],n:S.confPor[1]},em:new Date().toISOString()});
+  }catch(x){toast('Erro: '+(x.message||x.code||x),'bad');}
+}
+function finalizar(grupos){
+  if(!ehEstoque())return;
+  const prontas=grupos.filter(g=>g.os&&statusConf(g).ok&&!jaLiberada(g.os));
+  if(!prontas.length)return;
+  if(!S.confPor){toast('Informe o estoquista que está conferindo.','bad');return;}
+  const tk=$('fToken').value.trim();
+  if(!tokenOk(tk)){toast('Token inválido para finalizar. Solicite o token ao responsável.','bad');$('fToken').focus();return;}
+  const w=document.createElement('div');w.className='modal-w';
+  w.innerHTML=`<div class="modal"><h3>Finalizar e liberar baixas</h3><p class="sub">Estas OS têm todos os itens confirmados e serão fechadas no Tecnicon pelo sistema. As demais continuam abertas.</p>
+  <div class="list">${prontas.map(g=>`<div class="it"><div class="t">OS ${esc(g.os.numero)} · ${esc(g.os.maquina)}</div><div class="m">${itensComChave(g.os).length} item(ns) · ${brl(g.os.valor)}</div></div>`).join('')}</div>
+  <div class="foot" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="mC">Cancelar</button><button class="btn ok" id="mS">Liberar ${prontas.length} OS</button></div></div>`;
+  document.body.appendChild(w);
+  w.addEventListener('mousedown',e=>{if(e.target===w)w.remove();});
+  w.querySelector('#mC').onclick=()=>w.remove();
+  w.querySelector('#mS').onclick=async()=>{
+    const ant=S.fech||{};
+    const body={dia:hojeISO(),status:'Liberado',liberadoEm:new Date().toISOString(),liberadoPor:{c:S.confPor[0],n:S.confPor[1]},
+      os:(ant.status==='Liberado'&&Array.isArray(ant.os)?ant.os.filter(x=>!prontas.some(g=>String(g.os.numero)===String(x.numero))):[]).concat(prontas.map(g=>({numero:String(g.os.numero),cmaq:g.os.cmaq||'',maquina:g.os.maquina||'',itens:itensComChave(g.os).map(i=>({codigo:i.codigo,produto:i.produto||'',qtd:+i.qtd||0,confPor:(S.conf[i.key]&&S.conf[i.key].por&&S.conf[i.key].por.n)||''}))}))),
+      historico:(ant.historico||[]).concat(ant.status?[{status:ant.status,liberadoEm:ant.liberadoEm||'',os:(ant.os||[]).map(o=>o.numero),resultado:ant.resultado||null,concluidoEm:ant.concluidoEm||''}]:[])};
+    try{await S.db.collection('fechamento').doc(hojeISO()).set(body);toast('Baixas liberadas: '+prontas.length+' OS','ok');w.remove();}
+    catch(x){toast('Erro: '+(x.message||x.code||x),'bad');}
+  };
+}
+function renderOS(){
+  const abertas=osAbertas(),conf=modoConf();
+  const pend=S.pedidos.filter(p=>p.tipo==='consumo'&&(p.status==='Aguardando'||p.status==='Processando'));
+  const grupos=[];
+  abertas.forEach(o=>grupos.push({os:o,itensTec:conf?itensComChave(o):(o.itens||[]),pend:pend.filter(p=>p.destino==='maquina'&&(String(p.osRef)===String(o.numero)||String(p.osNumero)===String(o.numero)))}));
+  const novas={};pend.filter(p=>p.destino==='maquina'&&!p.osRef&&!p.osNumero).forEach(p=>{const k=p.maquina.c;(novas[k]=novas[k]||[]).push(p);});
+  Object.values(novas).forEach(ps=>grupos.push({nova:ps[0],pend:ps,itensTec:[]}));
+  $('kOs').textContent=abertas.length;$('kOsS').textContent=Object.keys(novas).length?`+ ${Object.keys(novas).length} sendo aberta(s)`:'';
+  $('kVal').textContent=brl(abertas.reduce((s,o)=>s+(+o.valor||0),0));
+  $('kPend').textContent=pend.length;
+  const n=abertas.length+Object.keys(novas).length;$('nOs').textContent=n;$('nOs').classList.toggle('hide',!n);
+  const fe=S.fech,lib=liberadas(),aguardFech=fe&&fe.status==='Liberado';
+  let nota;
+  if(!conf)nota='<div class="note info" style="margin-bottom:14px">As OS ficam abertas até as <b>18h</b> para alterações ou remoções de itens. Às <b>18h10</b> começa a conferência do estoque: cada item é confirmado e só as OS com todos os itens confirmados são fechadas.</div>';
+  else nota='<div class="note warn" style="margin-bottom:14px"><b>Conferência do estoque.</b> Confirme cada item que foi realmente retirado. Uma OS só é fechada se <b>todos</b> os itens estiverem confirmados; as outras continuam abertas. <b>É necessário o token de confirmação</b> para confirmar ou finalizar.</div>';
+  if(fe&&fe.status==='Liberado')nota+=`<div class="note info" style="margin-bottom:14px">Baixas liberadas às ${esc(hora(fe.liberadoEm))} por ${esc(fe.liberadoPor&&fe.liberadoPor.n)}: OS ${lib.map(esc).join(', ')}. O sistema fecha no Tecnicon na próxima rodada (por volta de hh:47).</div>`;
+  if(fe&&fe.status==='Concluído'){const r=fe.resultado||{};const fech=Object.keys(r).filter(k=>r[k]&&r[k].fechada),nf=Object.keys(r).filter(k=>r[k]&&!r[k].fechada);
+    nota+=`<div class="note ok" style="margin-bottom:14px">Fechamento concluído às ${esc(hora(fe.concluidoEm||fe.liberadoEm))}${fech.length?': OS '+fech.map(esc).join(', ')+' fechada(s)':''}.${nf.length?' Não fechadas: '+nf.map(k=>'OS '+esc(k)+' ('+esc(r[k].motivo||'')+')').join(', ')+'.':''}</div>`;}
+  $('osNote').innerHTML=nota;
+  $('confBar').classList.toggle('hide',!conf);
+  if(conf&&document.activeElement!==$('fConf'))$('fConf').value=S.confPor?String(S.confPor[0]):'';
+  if(!grupos.length){$('osList').innerHTML='<div class="card empty">Nenhuma OS aberta no momento.</div>';$('finBar').classList.add('hide');$('confResumo').textContent='';return;}
+  let prontas=0,totI=0,totC=0;
+  $('osList').innerHTML=grupos.map(g=>{
+    const o=g.os,nv=g.nova,sc=conf?statusConf(g):null,jaLib=jaLiberada(o);
+    if(sc){totI+=sc.t||0;totC+=sc.n||0;if(sc.ok&&!jaLib)prontas++;}
+    const tag=!sc?'':jaLib?'<span class="bd Pronta">Liberada para fechamento</span>':sc.ok?'<span class="bd Conf">Pronta para fechar</span>':`<span class="bd Falta">${esc(sc.motivo)}</span>`;
+    const head=o?`<div><div class="n">OS ${esc(o.numero)} ${tag}</div><div class="d">${esc(o.maquina)} · aberta ${esc(o.data||'')} ${esc(o.hora||'')} · ${esc(o.tarefa||'')}${o.gravidade?' · '+esc(o.gravidade):''}</div><div class="d">${esc(o.obs||'')}${o.funcionario?' · '+esc(o.funcionario):''}</div></div><div class="vv"><div class="hint">Valor da OS</div><b>${brl(o.valor)}</b>${sc&&sc.t?`<div class="hint">${sc.n}/${sc.t} confirmados</div>`:''}</div>`
+      :`<div><div class="n">Nova OS <span class="bd Aguardando">sendo aberta</span> ${tag}</div><div class="d">${esc(maqNome([0,nv.maquina.n,nv.maquina.ab]))} · ${esc(nv.manutencao)} ${nv.atendimento==='Externo'?'externa':'interna'} · ${esc(GRAV[nv.gravidade]||'')} · ${esc(SERV[nv.servico]||'')}</div></div>`;
+    const rowsTec=g.itensTec.map(i=>{
+      let sit='<span class="bd Lançado">Lançado</span>',act='';
+      if(conf){const c=S.conf[i.key];
+        sit=c?`<span class="bd Conf">Retirada confirmada</span><div class="hint">${esc(c.por&&c.por.n)} · ${esc(hora(c.em))}</div>`:'<span class="bd Aguardando">A confirmar</span>';
+        act=jaLib?'':c?`<button class="btn sm" data-conf="${esc(i.key)}" data-os="${esc(o.numero)}">Desfazer</button>`:`<button class="btn sm ok" data-conf="${esc(i.key)}" data-os="${esc(o.numero)}">Confirmar retirada</button>`;}
+      return `<tr><td>${esc(i.codigo)}</td><td>${esc(i.produto)}</td><td class="r">${qf(i.qtd)}</td><td>${esc(i.func||'')}</td><td>${sit}</td><td class="r">${act}</td></tr>`;}).join('');
+    const rowsPend=g.pend.map(p=>`<tr><td>${esc(p.codigo)}</td><td>${esc(p.produto)}</td><td class="r">${qf(p.qtd)}</td><td>${esc(p.func.n)}</td><td><span class="bd ${esc(p.status)}">${esc(p.status)}</span>${conf?'<div class="hint">Ainda não lançado no Tecnicon</div>':''}</td><td class="r">${ehEstoque()&&antes18()?`<button class="btn sm" data-alt="${esc(p.id)}">Alterar</button>`:''}</td></tr>`).join('');
+    const rows=rowsTec+rowsPend;
+    return `<div class="os"><div class="os-h">${head}</div>${rows?`<table><thead><tr><th>Código</th><th>Peça</th><th class="r">Qtd</th><th>Retirado por</th><th>Situação</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="hint" style="padding:0 16px 14px">Sem itens registrados.</div>'}</div>`;
+  }).join('');
+  S._grupos=grupos;
+  if(conf){
+    $('confResumo').textContent=`${totC} de ${totI} itens confirmados · ${prontas} OS pronta(s) para fechar`;
+    $('finBar').classList.remove('hide');
+    $('finBar').innerHTML=`<span class="hint">${prontas?`${prontas} OS com todos os itens confirmados. As que têm item não confirmado continuam abertas.`:'Nenhuma OS nova com todos os itens confirmados.'}</span><button class="btn ok lg" id="btnFin" ${prontas?'':'disabled'}>Finalizar e liberar baixas confirmadas${prontas?' ('+prontas+')':''}</button>`;
+  }else{$('finBar').classList.add('hide');$('confResumo').textContent='';}
+}
+function renderSync(){
+  const t=S.sync&&S.sync.atualizadoEm||S.ref&&S.ref.atualizadoEm;
+  const ts=S.sync&&S.sync.saldosAtualizadoEm;
+  $('sync').innerHTML=`${S.mode==='demo'?'<b>Modo demonstração</b><br>':''}OS atualizadas <b>${esc(dataBR(t))}</b>${ts?`<br>Estoque atualizado <b>${esc(dataBR(ts))}</b>`:''}`;
+  $('banner').innerHTML=S.mode==='demo'?'<div class="note warn" style="margin-bottom:16px">Modo demonstração: a base compartilhada não está disponível nesta visualização. O que você enviar aqui não é salvo.</div>':'';
+}
+function renderAll(){if(!S.ref)return;renderSync();renderForm();renderHoje();renderOS();}
+
+/* ---------- eventos ---------- */
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));$('v-retirar').classList.toggle('hide',S.tab!=='retirar');$('v-os').classList.toggle('hide',S.tab!=='os');};
+$('fFunc').addEventListener('change',e=>{if(!ehEstoque()){aplicarPerfil();return;}S.f.func=idx.fun.get(e.target.value)||null;renderForm();});
+$('fCod').addEventListener('input',e=>{S.f.peca=idx.pec.get(e.target.value.trim())||null;renderForm();});
+$('fQtd').addEventListener('input',renderForm);
+document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{const i=$('fQtd'),v=+i.value||0,d=+b.dataset.q;let n=Math.round((v+d)*1000)/1000;if(n<=0)n=v>0&&v<1?v:1;i.value=n;renderForm();}));
+$('fMaq').addEventListener('change',e=>{S.f.maq=findMaq(e.target.value);if(S.f.maq)e.target.value=S.f.maq[0]+' - '+maqNome(S.f.maq);renderForm();});
+[['fDest','dest'],['fAt','at'],['fMan','man'],['fGrav','grav'],['fServ','serv']].forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.f[k]=b.dataset.v;if(k==='man'&&b.dataset.v==='Preventiva'&&!S.f.serv)S.f.serv='58';renderForm();}));
+$('fm').addEventListener('submit',adicionarAoCarrinho);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-alt]');if(b){const p=S.pedidos.find(x=>x.id===b.dataset.alt);if(p)alterar(p);}
+  const c=e.target.closest('[data-conf]');if(c){const g=(S._grupos||[]).find(x=>x.os&&String(x.os.numero)===c.dataset.os);const it=g&&g.itensTec.find(i=>i.key===c.dataset.conf);if(it){c.disabled=true;toggleConf(it.key,g.os.numero,it);}}
+  if(e.target.closest('#btnFin'))finalizar(S._grupos||[]);
+  const r=e.target.closest('[data-rmcart]');if(r){S.carrinho.splice(+r.dataset.rmcart,1);renderCarrinho();renderForm();toast('Item removido do carrinho.','ok');}
+});
+$('cartEnviar').addEventListener('click',enviarCarrinho);
+$('cartLimpar').addEventListener('click',()=>{S.carrinho=[];renderCarrinho();renderForm();toast('Carrinho limpo.','ok');});
+$('fConf').addEventListener('change',e=>{const c=e.target.value;S.confPor=ESTOQUISTAS.includes(c)?idx.fun.get(c)||null:null;try{localStorage.setItem('k3c-conf',JSON.stringify(S.confPor));}catch(x){}});
+$('fToken').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,6);if(v!==e.target.value)e.target.value=v;});
+$('loginF').addEventListener('submit',entrar);
+$('btnSair').addEventListener('click',sair);
+setInterval(()=>{renderHoje();renderOS();},60000);
+
+/* ---------- init ---------- */
+async function init(){
+  try{await loadRef();}catch(e){$('banner').innerHTML='<div class="note bad">Não foi possível carregar a base do Tecnicon.</div>';return;}
+  renderAll();
+  let db=null,user=null;
+  try{if(window.claude&&window.claude.use){[db,user]=await Promise.race([Promise.all([window.claude.use('db'),window.claude.use('user')]),new Promise(r=>setTimeout(()=>r([null,null]),10000))]);}}catch(e){db=null;}
+  if(!db){S.mode='demo';renderAll();$('lgMsg').innerHTML='<span style="color:var(--bad)">Base indisponível nesta visualização.</span>';return;}
+  S.db=db;S.mode='db';
+  try{const u=JSON.parse(localStorage.getItem('k3c-user')||'null');if(u&&u.login){const d=await db.doc('usuarios/'+u.login).get();const x=d.exists?d.data():null;if(x&&x.ativo!==false){S.user={login:u.login,nome:x.nome,cod:x.cod,perfil:x.perfil,confLivre:x.confLivre===true};}}}catch(e){}
+  aplicarPerfil();
+  try{S.uid=user?await user.id():null;}catch(e){}
+  const tm=setTimeout(()=>{if(S.mode==='db')$('banner').innerHTML='<div class="note warn" style="margin-bottom:16px">A base está demorando para responder. Os dados podem estar desatualizados.</div>';},10000);
+  db.collection('pedidos').orderBy('criadoEm','desc').limit(400).onSnapshot(s=>{S.pedidos=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(!s.metadata.fromCache){clearTimeout(tm);renderSync();}renderAll();},e=>{toast('Erro ao ler pedidos: '+e.code,'bad');});
+  db.doc('sync/estado').onSnapshot(s=>{S.sync=s.exists?s.data():null;renderAll();},()=>{});
+  db.doc('sync/pecas').onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&Array.isArray(d.lista)&&d.lista.length){aplicarPecas(d.lista);renderAll();}},()=>{});
+  const dia=hojeISO();
+  db.collection('conferencia').where('dia','==',dia).onSnapshot(s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());S.conf=m;renderOS();},()=>{});
+  db.doc('fechamento/'+dia).onSnapshot(s=>{S.fech=s.exists?s.data():null;renderOS();},()=>{});
+  db.doc('tokens/'+dia).onSnapshot(s=>{S.tokenValido=s.exists&&s.data()?s.data():null;renderOS();},()=>{});
+}
+init();
+})();
+</script>
+</body>
+</html>
