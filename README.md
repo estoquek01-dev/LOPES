@@ -90,7 +90,7 @@ Para ligar o agendamento das rotinas (6h30 em diante, seg–sex): `docker compos
 ## Pendências
 
 - CR por máquina: o seed grava o CR sugerido pelas regras do relatório de Centro de Resultado (`src/lib/consumo/cr-regras.ts`), sem sobrescrever o que o admin já cadastrou. Decisões do usuário (18/12/2026): plataforma elétrica de 16 m → CR 126; plataformas sem tamanho/combustível (ex.: "PLATAFORMA ELEVATORIA", "PTA") e demais casos duvidosos → CR 95. Não há mais dúvidas de CR pendentes. `npm run cr:sugestao` lista a sugestão (CSV). O seed grava o CR **por máquina** (que prevalece sobre o CR por grupo em `/admin`) e só preenche máquinas que ainda não têm CR.
-- Parsers 175, 2304 e 2620 ajustados ao texto real lido dos PDFs; falta confirmar que o texto copiado da tela do Tecnicon (textarea) tem o mesmo layout, e conferir um 2304 do local 16.
+- Parsers 175, 2304 e 2620 ajustados ao texto real lido dos PDFs; inclusive o 2304 do local 16; falta confirmar que o texto copiado da tela do Tecnicon (textarea) tem o mesmo layout (a sondagem salva esse texto).
 - Automação Playwright: caminhos do §7.3 implementados, seletores a validar; **alterar produto de OS e alterar consumo interno** ainda não automatizados (o pedido de alteração fica em Erro, e a retirada original mostra o motivo e volta a poder ser alterada).
 - §11: William assumido como cód. 38; Cleiton Rohr e Marcos Santos sem usuário até confirmação.
 - Resumo WhatsApp (opcional, §8.5) não implementado.
