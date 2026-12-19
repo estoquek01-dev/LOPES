@@ -1,7 +1,8 @@
 /* Textos e seletores das telas do Tecnicon (SPEC §7.3/§7.4).
    ATENÇÃO: escritos a partir da descrição do SPEC, sem acesso às telas reais. Cada item marcado
    "A VALIDAR" precisa ser conferido no Tecnicon (com o usuário de integração) antes de ligar
-   TECNICON_ALLOW_WRITES=true. Mantenha tudo aqui para que o ajuste seja num lugar só. */
+   TECNICON_ALLOW_WRITES=true. Mantenha tudo aqui para que o ajuste seja num lugar só.
+   Alternativas de motores diferentes (css/text) são separadas por " || " (ver `alvo` em ./campos.ts). */
 
 export const EMPRESA = '31';          // 31 – K3 LOCADORA
 export const LOCAL_LOGIN = '1';       // local 1 serve só para entrar
@@ -12,6 +13,7 @@ export const LOGIN = {
   entrar: 'text=Entrar',
   empresa: 'text=31 - K3 LOCADORA',                      // A VALIDAR
   local: 'text=1 - ESTOQUE PARA LOCAÇÃO',                // A VALIDAR
+  erro: 'text=/inv[aá]lid|incorret|negad|bloquead/i',     // A VALIDAR: mensagem de login recusado
   sessaoExpirada: 'text=Sessão Expirada',
 };
 
@@ -41,9 +43,9 @@ export const CAMPOS = {
 };
 
 export const BOTOES = {
-  incluir: '[title="Incluir"], text=+',     // A VALIDAR
-  salvar: '[title="Salvar"], text=✓',       // A VALIDAR
-  fechar: '[title="Fechar"], text=X',       // A VALIDAR
+  incluir: '[title="Incluir"] || text="+"',     // A VALIDAR
+  salvar: '[title="Salvar"] || text="✓"',       // A VALIDAR
+  fechar: '[title="Fechar"] || text="X"',       // A VALIDAR
   opcoes: 'text=Opções',
   produtos: 'text=Produtos',
   acoes: 'text=Ações',

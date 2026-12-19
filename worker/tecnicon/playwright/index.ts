@@ -3,11 +3,11 @@
    Os caminhos de tela vêm do SPEC; os seletores em ./seletores.ts precisam ser validados nas telas reais. */
 import { chromium, type Browser, type Page } from 'playwright';
 import {
-  ErroTecnicon, exigirCiofPermitido, LOCAL_PECAS,
+  ErroLoginTecnicon, ErroTecnicon, exigirCiofPermitido, LOCAL_PECAS,
   type DadosConsumoInterno, type DadosNovaOS, type ItemProduto, type OSTecnicon, type ProdutoOS, type TecniconAdapter,
 } from '../adapter';
 import { numBR } from '../../../src/lib/tecnicon/numero';
-import { aceitarDialogos, campoPorRotulo, lerTextoRelatorio, preencherConferindo } from './campos';
+import { aceitarDialogos, alvo, campoPorRotulo, lerTextoRelatorio, preencherConferindo } from './campos';
 import { BOTOES, CAMPOS, EMPRESA, LOCAL_LOGIN, LOGIN, MENU, RELATORIO } from './seletores';
 
 export interface ConfigTecnicon { url: string; usuario: string; senha: string; permitirEscrita: boolean }
@@ -36,7 +36,12 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     this.browser ??= await chromium.launch({ headless: true });
     this.page = await this.browser.newPage();
     aceitarDialogos(this.page, this.dialogos);
-    await this.login();
+    try { await this.login(); } catch (e) {
+      // sem sessão válida: a próxima chamada recomeça do zero em vez de usar uma página sem login
+      await this.page.close().catch(() => {});
+      this.page = null;
+      throw e;
+    }
     return this.page;
   }
 
@@ -46,13 +51,18 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     await p.locator(LOGIN.usuario).first().fill(this.cfg.usuario);
     const senha = p.locator(LOGIN.senha).first();
     await senha.fill(this.cfg.senha);
-    await p.locator(LOGIN.entrar).first().click();
-    // campo de senha cinza/carregando: aguardar e clicar Entrar de novo (uma vez) — §7.1
-    if (await senha.isVisible().catch(() => false)) {
-      await p.waitForTimeout(3000);
-      if (await senha.isVisible().catch(() => false)) await p.locator(LOGIN.entrar).first().click();
+    await alvo(p, LOGIN.entrar).first().click();
+    const empresa = p.locator(LOGIN.empresa).first();
+    const entrou = (ms: number) => empresa.waitFor({ state: 'visible', timeout: ms }).then(() => true, () => false);
+    const recusado = async () => (await p.locator(LOGIN.erro).count()) > 0 || (await senha.isVisible().catch(() => false));
+    if (!(await entrou(5000))) {
+      // mensagem de erro de login: não tentar de novo (cada tentativa conta para bloquear o usuário)
+      if ((await p.locator(LOGIN.erro).count()) > 0) throw new ErroLoginTecnicon();
+      // campo de senha cinza/carregando: clicar Entrar de novo (uma vez) — §7.1
+      if (await senha.isVisible().catch(() => false)) await alvo(p, LOGIN.entrar).first().click();
+      if (!(await entrou(8000)) && await recusado()) throw new ErroLoginTecnicon();
     }
-    await p.locator(LOGIN.empresa).first().click({ timeout: 30_000 });
+    await empresa.click({ timeout: 30_000 });
     await p.locator(LOGIN.local).first().click({ timeout: 30_000 });
     void EMPRESA; void LOCAL_LOGIN;
   }
@@ -78,15 +88,15 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     let txt = '';
     try {
       await params(p);
-      await p.locator(BOTOES.imprimir).first().click();
+      await alvo(p, BOTOES.imprimir).first().click();
       await p.getByLabel('Tipo de Visualização').selectOption({ label: RELATORIO.tipoTexto }).catch(async () => {
         await p.getByText(RELATORIO.tipoTexto, { exact: true }).first().click();
       });
-      await p.locator(BOTOES.visualizar).first().click();
+      await alvo(p, BOTOES.visualizar).first().click();
       for (let i = 0; i < 12 && !/TOTAL GERAL/.test(txt); i++) { await p.waitForTimeout(2500); txt = await lerTextoRelatorio(p, RELATORIO.host); }
     } finally {
       // fecha o diálogo mesmo em erro, sem mascarar o erro original
-      await p.locator(BOTOES.fechar).first().click().catch(() => {});
+      await alvo(p, BOTOES.fechar).first().click().catch(() => {});
     }
     if (!txt) throw new ErroTecnicon(`Relatório ${codigo} veio vazio`);
     return txt;
@@ -134,7 +144,7 @@ export class PlaywrightTecnicon implements TecniconAdapter {
   async osAbertas(): Promise<OSTecnicon[]> {
     const p = await this.menu(MENU.osManutencao);
     await this.campo(CAMPOS.status, 'A');
-    await p.locator(BOTOES.consultar).first().click();
+    await alvo(p, BOTOES.consultar).first().click();
     await p.waitForTimeout(2000);
     // A VALIDAR: leitura da grade (cabeçalhos esperados: Nº O.S., Cód. Máquina, Máquina, Data, Hora, Tarefa, Gravidade, Observação, Funcionário)
     return p.$$eval('table tr', (trs) => trs.slice(1).map((tr) => Array.from(tr.querySelectorAll('td')).map((td) => (td.textContent ?? '').trim()))
@@ -145,21 +155,21 @@ export class PlaywrightTecnicon implements TecniconAdapter {
   private async abrirOS(numero: number) {
     const p = await this.menu(MENU.osManutencao);
     await this.campo(CAMPOS.numeroOS, numero);
-    await p.locator(BOTOES.consultar).first().click();
+    await alvo(p, BOTOES.consultar).first().click();
     await p.getByRole('cell', { name: String(numero), exact: true }).first().click();
     return p;
   }
 
   async produtosDaOS(numero: number): Promise<ProdutoOS[]> {
     const p = await this.abrirOS(numero);
-    await p.locator(BOTOES.opcoes).first().click();
-    await p.locator(BOTOES.produtos).first().click();
-    await p.locator(BOTOES.acoes).first().click();
-    await p.locator(BOTOES.verCustos).first().click();
+    await alvo(p, BOTOES.opcoes).first().click();
+    await alvo(p, BOTOES.produtos).first().click();
+    await alvo(p, BOTOES.acoes).first().click();
+    await alvo(p, BOTOES.verCustos).first().click();
     // "Ver Custos dos Produtos da OS": Cód. Produto, Descrição, Quantidade, Valor Unit., Valor Total; linha Totais
     const linhas = await p.$$eval('table tr', (trs) => trs.map((tr) => Array.from(tr.querySelectorAll('td')).map((td) => (td.textContent ?? '').trim())));
     const itens = linhas.filter((c) => c.length >= 5 && /^\d+$/.test(c[0]));
-    await p.locator(BOTOES.fechar).first().click().catch(() => {});
+    await alvo(p, BOTOES.fechar).first().click().catch(() => {});
     return itens.map((c) => ({ codigo: Number(c[0]), produto: c[1], qtd: numBR(c[2]), valorUnit: numBR(c[3]), valorTotal: numBR(c[4]), func: c[5] ?? '', funcCod: c[6] && /^\d+$/.test(c[6]) ? Number(c[6]) : null }));
   }
 
@@ -167,10 +177,16 @@ export class PlaywrightTecnicon implements TecniconAdapter {
   async criarOS(d: DadosNovaOS): Promise<number> {
     this.exigirEscrita('criar OS');
     const p = await this.menu(MENU.osManutencao);
-    await p.locator(BOTOES.incluir).first().click();
+    await alvo(p, BOTOES.incluir).first().click();
     await this.campo(CAMPOS.codMaquina, d.cmaq);
-    const nome = await campoPorRotulo(p, 'Máquina').inputValue().catch(() => '');
-    if (nome && d.maquinaNome && !nome.toUpperCase().includes(d.maquinaNome.toUpperCase().slice(0, 10))) throw new ErroTecnicon(`Máquina ${d.cmaq} no Tecnicon é "${nome}"`);
+    // nunca seguir sem conferir o nome da máquina digitada
+    const nomeCampo = campoPorRotulo(p, 'Máquina');
+    if (!(await nomeCampo.waitFor({ state: 'attached', timeout: 5000 }).then(() => true, () => false))) {
+      throw new ErroTecnicon('Campo "Máquina" não encontrado na tela de OS; não dá para conferir o nome');
+    }
+    const nome = (await nomeCampo.inputValue()).trim();
+    if (!nome) throw new ErroTecnicon(`Campo "Máquina" ficou vazio para o código ${d.cmaq}; não dá para conferir o nome`);
+    if (d.maquinaNome && !nome.toUpperCase().includes(d.maquinaNome.toUpperCase().slice(0, 10))) throw new ErroTecnicon(`Máquina ${d.cmaq} no Tecnicon é "${nome}"`);
     await this.campo(CAMPOS.cr, d.cr);                 // CR vem pré-preenchido (ex. 40): limpar e conferir
     await this.campo(CAMPOS.codTarefa, d.tarefa);
     await this.campo(CAMPOS.codFuncionario, d.funcCod);
@@ -178,7 +194,7 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     await this.campo(CAMPOS.gravidade, d.gravidade);
     await this.campo(CAMPOS.urgencia, d.urgencia);
     await this.campo(CAMPOS.tendencia, d.tendencia);
-    await p.locator(BOTOES.salvar).first().click();
+    await alvo(p, BOTOES.salvar).first().click();
     const n = Number((await campoPorRotulo(p, CAMPOS.numeroOS).inputValue()).trim());
     if (!n) throw new ErroTecnicon('Número da OS não apareceu após salvar');
     return n;
@@ -187,17 +203,17 @@ export class PlaywrightTecnicon implements TecniconAdapter {
   async incluirProdutoOS(numero: number, it: ItemProduto) {
     this.exigirEscrita('incluir produto na OS');
     const p = await this.abrirOS(numero);
-    await p.locator(BOTOES.opcoes).first().click();
-    await p.locator(BOTOES.produtos).first().click();
-    await p.locator(BOTOES.incluir).first().click();
+    await alvo(p, BOTOES.opcoes).first().click();
+    await alvo(p, BOTOES.produtos).first().click();
+    await alvo(p, BOTOES.incluir).first().click();
     await this.campo(CAMPOS.codProduto, it.codigo);
     await this.campo(CAMPOS.quantidade, String(it.qtd).replace('.', ','));
     await this.campo(CAMPOS.local, LOCAL_PECAS);        // Local vem 1: limpar e digitar 16
     await this.campo(CAMPOS.codFuncionario, it.funcCod);
     await this.campo(CAMPOS.dataConsumo, new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' }).format(new Date()));
-    await p.locator(BOTOES.salvar).first().click();
-    await p.locator(BOTOES.fechar).first().click();
-    await p.locator(BOTOES.salvar).first().click();
+    await alvo(p, BOTOES.salvar).first().click();
+    await alvo(p, BOTOES.fechar).first().click();
+    await alvo(p, BOTOES.salvar).first().click();
   }
 
   async alterarProdutoOS(numero: number, codigo: number, qtdAnterior: number, qtdNova: number) {
@@ -211,21 +227,21 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     exigirCiofPermitido(d.ciof);
     const p = await this.menu(MENU.consumoInterno);
     this.dialogos.length = 0;
-    await p.locator(BOTOES.incluir).first().click();
+    await alvo(p, BOTOES.incluir).first().click();
     await this.campo(CAMPOS.ciof, d.ciof);
     await this.campo(CAMPOS.cr, d.cr);
     await this.campo(CAMPOS.observacao, d.obs);
-    await p.locator(BOTOES.salvar).first().click();
-    await p.locator(BOTOES.itensConsumo).first().click();
-    await p.locator(BOTOES.incluir).first().click();
+    await alvo(p, BOTOES.salvar).first().click();
+    await alvo(p, BOTOES.itensConsumo).first().click();
+    await alvo(p, BOTOES.incluir).first().click();
     await this.campo(CAMPOS.local, LOCAL_PECAS);
     await this.campo(CAMPOS.codProduto, d.item.codigo);
     await this.campo(CAMPOS.codFuncionario, d.item.funcCod);
     await this.campo(CAMPOS.cr, d.cr);
     await this.campo(CAMPOS.quantidade, String(d.item.qtd).replace('.', ','));
     await this.campo(CAMPOS.ciof, d.ciof);              // CIOF vem 994: limpar e digitar o certo
-    await p.locator(BOTOES.salvar).first().click();
-    await p.locator(BOTOES.fechar).first().click();      // "Deseja atualizar o estoque?" e o aviso de NF são aceitos
+    await alvo(p, BOTOES.salvar).first().click();
+    await alvo(p, BOTOES.fechar).first().click();      // "Deseja atualizar o estoque?" e o aviso de NF são aceitos
     await p.waitForTimeout(2000);
     const msg = this.dialogos.find((m) => /sequencial/i.test(m)) ?? '';
     const m = msg.match(/sequencial:\s*(\d+).*?N[º°o]\s*(\d+)/i);
@@ -244,8 +260,8 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     const p = await this.abrirOS(numero);
     // Nunca fechar por "Alterar": usar Ações → Fechamento da OS Manutenção (abrir de novo uma vez se não abrir)
     for (let i = 0; i < 2; i++) {
-      await p.locator(BOTOES.acoes).first().click();
-      await p.locator(BOTOES.fechamentoOS).first().click();
+      await alvo(p, BOTOES.acoes).first().click();
+      await alvo(p, BOTOES.fechamentoOS).first().click();
       if (await campoPorRotulo(p, CAMPOS.codFuncionario).isVisible().catch(() => false)) break;
     }
     const nOS = Number((await campoPorRotulo(p, CAMPOS.numeroOS).inputValue()).trim());

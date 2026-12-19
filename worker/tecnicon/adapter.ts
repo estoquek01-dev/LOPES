@@ -45,6 +45,11 @@ export class ErroTecnicon extends Error {
   constructor(msg: string, opts?: { cause?: unknown }) { super(msg, opts); this.name = 'ErroTecnicon'; }
 }
 
+/** Usuário/senha recusados no login: não adianta tentar de novo (bloqueia o usuário no Tecnicon). */
+export class ErroLoginTecnicon extends ErroTecnicon {
+  constructor(msg = 'Login no Tecnicon recusado: verifique TECNICON_USUARIO/TECNICON_SENHA') { super(msg); this.name = 'ErroLoginTecnicon'; }
+}
+
 export function exigirCiofPermitido(ciof: number) {
   if (ciof === 1005) throw new ErroTecnicon('CIOF 1005 (Ferramentas) não deve ser usado');
   if (!(CIOF_PERMITIDOS as readonly number[]).includes(ciof)) throw new ErroTecnicon(`CIOF ${ciof} não permitido`);
