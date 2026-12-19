@@ -59,7 +59,7 @@ docker compose run --rm web npm run db:seed
 ```
 
 Sirva o app atrás de HTTPS (o cookie de sessão é `Secure` em produção). Rode **um único** worker.
-Em produção o worker **não aceita** o Tecnicon simulado (ele gravaria NF e OS falsas): sem `TECNICON_MODE=real` ele para com uma mensagem no log.
+Em produção o worker **não aceita** o Tecnicon simulado (ele gravaria NF e OS falsas): sem `TECNICON_MODE=real` ele sai com uma mensagem de erro e, como o container tem `restart: unless-stopped`, o Docker o reinicia em loop. Para ver o motivo: `docker compose logs worker`. Se o login no Tecnicon for recusado (senha errada), o worker pausa as rotinas (cada uma grava Erro "Pausado: login no Tecnicon recusado…" em `/admin`) até você corrigir o `.env` e rodar `docker compose up -d worker`.
 
 Ao atualizar uma instalação existente, rode `npm run db:seed` de novo (`docker compose run --rm web npm run db:seed`) para que as máquinas ainda sem CR recebam o novo CR. O CR por máquina prevalece sobre o CR por grupo cadastrado em `/admin`. A automação agora exige os campos "Estoque" e "Ordem dos Produtos" na tela do 2304 para o local 16 (seletores ainda a validar); nos locais do dashboard a ausência deles não aborta.
 
