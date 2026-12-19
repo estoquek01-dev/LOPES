@@ -35,4 +35,42 @@ describe('rotina Verificar estoque de peças', () => {
     expect(r.detalhes.sairam).toContain(11);
     expect(r.resumo).toMatch(/^2 peças com saldo\./);
   });
+
+  async function cadastro(n: number) {
+    await prisma.peca.deleteMany();
+    await prisma.peca.createMany({ data: Array.from({ length: n }, (_, i) => ({ cod: 1000 + i, referencia: '', descricao: `PECA ${i}`, saldo: 1, unidade: 'UN', atualizadoEm: sp('06:00') })) });
+  }
+
+  it('relatório sem nenhuma peça com saldo → recusa e não altera o cadastro', async () => {
+    await cadastro(100);
+    tec.relatorios.r2304['16'] = txt2304([[1000, 'R', 'ZERADA', 0, 'UN']]);
+    await expect(verificarEstoque(tec, prisma, sp('06:30'))).rejects.toThrow('Relatório 2304 sem peças com saldo; nada foi alterado');
+    expect(await prisma.peca.count()).toBe(100);
+  });
+
+  it('relatório que removeria mais de 50% do cadastro (≥ 20 peças) → recusa e não altera', async () => {
+    await cadastro(100);
+    tec.relatorios.r2304['16'] = txt2304(Array.from({ length: 40 }, (_, i) => [1000 + i, 'R', `PECA ${i}`, 2, 'UN'] as [number, string, string, number, string]));
+    await expect(verificarEstoque(tec, prisma, sp('06:30'))).rejects.toThrow('removeria 60 de 100 peças; conferir o relatório no Tecnicon');
+    expect(await prisma.peca.count()).toBe(100);
+    expect((await prisma.peca.findUniqueOrThrow({ where: { cod: 1000 } })).saldo).toBe(1);
+  });
+
+  it('exatamente 50% de saída passa; cadastro pequeno (< 20) não tem o limite', async () => {
+    await cadastro(100);
+    tec.relatorios.r2304['16'] = txt2304(Array.from({ length: 50 }, (_, i) => [1000 + i, 'R', `PECA ${i}`, 2, 'UN'] as [number, string, string, number, string]));
+    await verificarEstoque(tec, prisma, sp('06:30'));
+    expect(await prisma.peca.count()).toBe(50);
+    await cadastro(10);
+    tec.relatorios.r2304['16'] = txt2304([[1000, 'R', 'PECA 0', 2, 'UN']]);
+    await verificarEstoque(tec, prisma, sp('06:30'));
+    expect(await prisma.peca.count()).toBe(1);
+  });
+
+  it('primeira carga (cadastro vazio) não tem limite', async () => {
+    await prisma.peca.deleteMany();
+    tec.relatorios.r2304['16'] = txt2304([[1, 'R', 'A', 2, 'UN']]);
+    await verificarEstoque(tec, prisma, sp('06:30'));
+    expect(await prisma.peca.count()).toBe(1);
+  });
 });
