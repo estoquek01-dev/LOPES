@@ -10,7 +10,13 @@ import { numBR } from '../../../src/lib/tecnicon/numero';
 import { aceitarDialogos, alvo, campoPorRotulo, lerTextoRelatorio, preencherConferindo } from './campos';
 import { BOTOES, CAMPOS, EMPRESA, LOCAL_LOGIN, LOGIN, MENU, RELATORIO } from './seletores';
 
-export interface ConfigTecnicon { url: string; usuario: string; senha: string; permitirEscrita: boolean }
+export interface ConfigTecnicon {
+  url: string; usuario: string; senha: string; permitirEscrita: boolean;
+  /** Ensaio: percorre as telas de escrita até antes de Salvar/confirmar e descarta. Exige permitirEscrita=false. */
+  ensaio?: boolean;
+  /** Chamado nos pontos de interesse de cada tela (sondagem). Falha aqui nunca derruba o fluxo. */
+  capturar?: (nome: string, page: Page) => Promise<void>;
+}
 
 const brData = (iso: string) => iso.split('-').reverse().join('/');
 
@@ -21,9 +27,30 @@ export class PlaywrightTecnicon implements TecniconAdapter {
 
   constructor(private cfg: ConfigTecnicon) {
     if (!cfg.usuario || !cfg.senha) throw new ErroTecnicon('Credenciais do Tecnicon não configuradas (TECNICON_USUARIO/TECNICON_SENHA).');
+    if (cfg.ensaio && cfg.permitirEscrita) throw new ErroTecnicon('Ensaio exige TECNICON_ALLOW_WRITES desligado (ensaio é para antes de liberar a escrita).');
+  }
+
+  private async cap(nome: string, p: Page) { await this.cfg.capturar?.(nome, p).catch(() => {}); }
+
+  /** Tela do menu depois do login (sondagem). */
+  async capturarMenu() { await this.cap('menu', await this.pagina()); }
+
+  /** Fim do ensaio: captura, descarta (diálogo "salvar alterações?" é recusado) e avisa que nada foi salvo. */
+  private async fimDoEnsaio(p: Page, fluxo: string): Promise<never> {
+    await this.cap(`${fluxo}-antes-de-salvar`, p);
+    await alvo(p, BOTOES.fechar).first().click({ timeout: 5000 }).catch(() => {});
+    throw new ErroTecnicon(`Ensaio: ${fluxo} preenchido e descartado, nada foi salvo`);
+  }
+
+  /** Único ponto que clica Salvar/OK de gravação: em ensaio nunca chega aqui. */
+  private async gravar(p: Page, botao: 'salvar' | 'ok') {
+    if (this.cfg.ensaio) throw new ErroTecnicon('Ensaio: gravação bloqueada');
+    if (botao === 'salvar') await alvo(p, BOTOES.salvar).first().click();
+    else await p.getByRole('button', { name: 'OK' }).first().click();
   }
 
   private exigirEscrita(acao: string) {
+    if (this.cfg.ensaio) return;
     if (!this.cfg.permitirEscrita) throw new ErroTecnicon(`Escrita no Tecnicon desligada (${acao}). Ligue TECNICON_ALLOW_WRITES=true só depois de validar as telas.`);
   }
 
@@ -88,12 +115,14 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     let txt = '';
     try {
       await params(p);
+      await this.cap(`relatorio-${codigo}-parametros`, p);
       await alvo(p, BOTOES.imprimir).first().click();
       await p.getByLabel('Tipo de Visualização').selectOption({ label: RELATORIO.tipoTexto }).catch(async () => {
         await p.getByText(RELATORIO.tipoTexto, { exact: true }).first().click();
       });
       await alvo(p, BOTOES.visualizar).first().click();
       for (let i = 0; i < 12 && !/TOTAL GERAL/.test(txt); i++) { await p.waitForTimeout(2500); txt = await lerTextoRelatorio(p, RELATORIO.host); }
+      await this.cap(`relatorio-${codigo}-resultado`, p);
     } finally {
       // fecha o diálogo mesmo em erro, sem mascarar o erro original
       await alvo(p, BOTOES.fechar).first().click().catch(() => {});
@@ -146,6 +175,7 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     await this.campo(CAMPOS.status, 'A');
     await alvo(p, BOTOES.consultar).first().click();
     await p.waitForTimeout(2000);
+    await this.cap('os-abertas', p);
     // A VALIDAR: leitura da grade (cabeçalhos esperados: Nº O.S., Cód. Máquina, Máquina, Data, Hora, Tarefa, Gravidade, Observação, Funcionário)
     return p.$$eval('table tr', (trs) => trs.slice(1).map((tr) => Array.from(tr.querySelectorAll('td')).map((td) => (td.textContent ?? '').trim()))
       .filter((c) => c.length >= 9 && /^\d+$/.test(c[0]))
@@ -166,6 +196,7 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     await alvo(p, BOTOES.produtos).first().click();
     await alvo(p, BOTOES.acoes).first().click();
     await alvo(p, BOTOES.verCustos).first().click();
+    await this.cap(`produtos-os-${numero}`, p);
     // "Ver Custos dos Produtos da OS": Cód. Produto, Descrição, Quantidade, Valor Unit., Valor Total; linha Totais
     const linhas = await p.$$eval('table tr', (trs) => trs.map((tr) => Array.from(tr.querySelectorAll('td')).map((td) => (td.textContent ?? '').trim())));
     const itens = linhas.filter((c) => c.length >= 5 && /^\d+$/.test(c[0]));
@@ -194,7 +225,8 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     await this.campo(CAMPOS.gravidade, d.gravidade);
     await this.campo(CAMPOS.urgencia, d.urgencia);
     await this.campo(CAMPOS.tendencia, d.tendencia);
-    await alvo(p, BOTOES.salvar).first().click();
+    if (this.cfg.ensaio) return this.fimDoEnsaio(p, 'criar-os');
+    await this.gravar(p, 'salvar');
     const n = Number((await campoPorRotulo(p, CAMPOS.numeroOS).inputValue()).trim());
     if (!n) throw new ErroTecnicon('Número da OS não apareceu após salvar');
     return n;
@@ -211,9 +243,10 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     await this.campo(CAMPOS.local, LOCAL_PECAS);        // Local vem 1: limpar e digitar 16
     await this.campo(CAMPOS.codFuncionario, it.funcCod);
     await this.campo(CAMPOS.dataConsumo, new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' }).format(new Date()));
-    await alvo(p, BOTOES.salvar).first().click();
+    if (this.cfg.ensaio) return this.fimDoEnsaio(p, 'incluir-produto');
+    await this.gravar(p, 'salvar');
     await alvo(p, BOTOES.fechar).first().click();
-    await alvo(p, BOTOES.salvar).first().click();
+    await this.gravar(p, 'salvar');
   }
 
   async alterarProdutoOS(numero: number, codigo: number, qtdAnterior: number, qtdNova: number) {
@@ -231,7 +264,7 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     await this.campo(CAMPOS.ciof, d.ciof);
     await this.campo(CAMPOS.cr, d.cr);
     await this.campo(CAMPOS.observacao, d.obs);
-    await alvo(p, BOTOES.salvar).first().click();
+    await this.gravar(p, 'salvar');
     await alvo(p, BOTOES.itensConsumo).first().click();
     await alvo(p, BOTOES.incluir).first().click();
     await this.campo(CAMPOS.local, LOCAL_PECAS);
@@ -240,7 +273,7 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     await this.campo(CAMPOS.cr, d.cr);
     await this.campo(CAMPOS.quantidade, String(d.item.qtd).replace('.', ','));
     await this.campo(CAMPOS.ciof, d.ciof);              // CIOF vem 994: limpar e digitar o certo
-    await alvo(p, BOTOES.salvar).first().click();
+    await this.gravar(p, 'salvar');
     await alvo(p, BOTOES.fechar).first().click();      // "Deseja atualizar o estoque?" e o aviso de NF são aceitos
     await p.waitForTimeout(2000);
     const msg = this.dialogos.find((m) => /sequencial/i.test(m)) ?? '';
@@ -267,8 +300,9 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     const nOS = Number((await campoPorRotulo(p, CAMPOS.numeroOS).inputValue()).trim());
     if (nOS !== numero) throw new ErroTecnicon(`Tela de fechamento abriu a OS ${nOS}, esperado ${numero}`);
     await this.campo(CAMPOS.codFuncionario, funcCod);
+    if (this.cfg.ensaio) return this.fimDoEnsaio(p, 'fechar-os');
     this.dialogos.length = 0;
-    await p.getByRole('button', { name: 'OK' }).first().click();
+    await this.gravar(p, 'ok');
     await p.waitForTimeout(1500);
     if (!this.dialogos.some((m) => /Fechamento da OS realizado com Sucesso/i.test(m)) && !(await p.getByText(/Fechamento da OS realizado com Sucesso/i).count())) {
       throw new ErroTecnicon('Tecnicon não confirmou o fechamento da OS');

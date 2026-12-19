@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "worker": "tsx worker/index.ts",
+    "tecnicon:sondar": "tsx worker/tecnicon/sondar.ts",
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test --trace off",

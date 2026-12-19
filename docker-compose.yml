@@ -22,6 +22,7 @@ services:
     build: .
     restart: unless-stopped
     command: ["npm", "run", "worker"]
+    volumes: ["./sondagem:/app/sondagem"]   # capturas da sondagem visíveis na pasta do projeto
     shm_size: "1gb"            # Chromium trava com o /dev/shm padrão de 64 MB
     stop_grace_period: 90s     # o worker espera a rotina corrente terminar (até 60 s)
     env_file: .env
