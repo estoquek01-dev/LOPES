@@ -6,10 +6,10 @@ import type { Page } from 'playwright';
 import { BOTOES, CAMPOS, LOGIN } from './seletores';
 import { alvo } from './campos';
 
-/** Troca qualquer ocorrência dos segredos (usuário/senha) por *** — só com valores de 3+ caracteres. */
+/** Troca qualquer ocorrência (sem diferenciar maiúsculas) dos segredos (usuário/senha) por *** — só com valores de 3+ caracteres. */
 export function limpar(texto: string, segredos: string[]) {
   let out = texto;
-  for (const s of segredos) if (s && s.length >= 3) out = out.split(s).join('***');
+  for (const s of segredos) if (s && s.length >= 3) out = out.replace(new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '***');
   return out;
 }
 

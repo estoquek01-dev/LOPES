@@ -65,7 +65,7 @@ Ao atualizar uma instalação existente, rode `npm run db:seed` de novo (`docker
 
 ## Ligar o Tecnicon real (passo a passo)
 
-Faça na ordem. Em cada etapa nada é gravado no Tecnicon até a etapa 5. Os comandos rodam na pasta do projeto, no computador/servidor onde o Docker está.
+Faça na ordem. Em cada etapa nada é gravado no Tecnicon até a etapa 5. Os comandos são digitados no PowerShell, dentro da pasta do projeto, no computador/servidor onde o Docker está. Sempre que editar o `.env`, rode `docker compose up -d worker` para recriar o container com os valores novos (só salvar o arquivo não basta).
 
 1. **Usuário do robô.** No Tecnicon, crie um usuário só para o robô (não use o seu). No arquivo `.env` coloque:
    `TECNICON_MODE=real`, `TECNICON_ALLOW_WRITES=false`, `TECNICON_USUARIO=...`, `TECNICON_SENHA=...`.

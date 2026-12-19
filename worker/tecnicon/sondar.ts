@@ -109,7 +109,8 @@ export async function sondar(o: OpcoesSondar): Promise<{ resultados: ResultadoPa
       const m = limpar(e instanceof Error ? e.message : String(e), segredos);
       secoes.push(`## login e menu — falhou: ${m}`, '');
       resultados.push({ passo: 'login', ok: false, mensagem: m });
-      if (e instanceof ErroLoginTecnicon) return fechar(o, resultados, secoes, agora);
+      // qualquer falha no primeiro login/menu aborta tudo: sem mais passos e sem novas tentativas de login
+      return fechar(o, resultados, secoes, agora);
     }
     for (const passo of o.passos) {
       passoAtual = passo;
@@ -124,6 +125,9 @@ export async function sondar(o: OpcoesSondar): Promise<{ resultados: ResultadoPa
         r = MSG_ENSAIO.test(m) ? { passo, ok: true, mensagem: m } : { passo, ok: false, mensagem: m };
         if (e instanceof ErroLoginTecnicon) { resultados.push(r); secoes.push(`## ${passo} — falhou: ${m}`, ...anotacoes.splice(0), ''); break; }
       }
+      // ensaio: cada passo começa numa sessão nova (uma tela travada ou diálogo pendente não contamina o próximo)
+      if ((PASSOS_ENSAIO as readonly string[]).includes(passo)) await tec.encerrar();
+      if (passo === 'ensaio-criar-os' && tec.maquinaLida) anotacoes.push(`- máquina lida no formulário: ${limpar(tec.maquinaLida, segredos)}`);
       resultados.push(r);
       secoes.push(`## ${passo} — ${r.ok ? 'OK' : 'falhou'}: ${r.mensagem}`, ...anotacoes.splice(0), '');
     }

@@ -1,10 +1,11 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { PlaywrightTecnicon } from '../../worker/tecnicon/playwright';
-import { htmlSanitizado } from '../../worker/tecnicon/playwright/captura';
+import { ErroLoginTecnicon, ErroTecnicon } from '../../worker/tecnicon/adapter';
+import { htmlSanitizado, limpar } from '../../worker/tecnicon/playwright/captura';
 import { opcoesDosArgs, sondar, PASSOS_LEITURA } from '../../worker/tecnicon/sondar';
 import { paginaTecnicon, SENHA_TESTE, USUARIO_TESTE } from './tecnicon-local';
 
@@ -55,8 +56,56 @@ describe('ensaio (página local)', () => {
     await t.encerrar();
   }, 60_000);
 
+  it('em ensaio nenhum diálogo é aceito: "Deseja atualizar o estoque?" é recusado', async () => {
+    const t = new PlaywrightTecnicon(cfg());
+    await t.criarOS(dados).catch(() => {});
+    const pg = (t as unknown as { page: import('playwright').Page }).page;
+    expect(await pg.evaluate(() => (window as unknown as { estoque?: number }).estoque ?? 0)).toBe(0);
+    await t.encerrar();
+  }, 60_000);
+
+  it('consumo interno em ensaio para no cabeçalho, captura e não grava', async () => {
+    const capturas: string[] = [];
+    const t = new PlaywrightTecnicon(cfg({ capturar: async (n: string) => { capturas.push(n); } }));
+    const e = await t.consumoInterno({ ciof: 1001, cr: 95, obs: 'ENSAIO', item: { codigo: 1, qtd: 1, funcCod: 38 } }).catch((x) => x);
+    expect(e.message).toBe('Ensaio: consumo-interno-cabecalho preenchido e descartado, nada foi salvo');
+    expect(capturas).toEqual(['consumo-interno-cabecalho-antes-de-salvar']);
+    const pg = (t as unknown as { page: import('playwright').Page }).page;
+    expect(await pg.evaluate(() => (window as unknown as { salvou?: number }).salvou ?? 0)).toBe(0);
+    await t.encerrar();
+  }, 60_000);
+
   it('ensaio com escrita ligada é recusado', () => {
     expect(() => new PlaywrightTecnicon(cfg({ permitirEscrita: true }))).toThrow('Ensaio exige TECNICON_ALLOW_WRITES desligado');
+  });
+});
+
+describe('login: erro visível x Tecnicon lento', () => {
+  const cfg = (modo: 'ok' | 'recusa' | 'lento') => ({ url: paginaTecnicon(modo), usuario: USUARIO_TESTE, senha: SENHA_TESTE, permitirEscrita: false, loginTimeoutMs: 3000 });
+
+  it('Tecnicon lento (sem erro visível): ErroTecnicon comum, não ErroLoginTecnicon, e não tenta logar de novo', async () => {
+    const t = new PlaywrightTecnicon(cfg('lento'));
+    const e = await t.osAbertas().catch((x) => x);
+    expect(e).toBeInstanceOf(ErroTecnicon);
+    expect(e).not.toBeInstanceOf(ErroLoginTecnicon);
+    expect(e.message).toBe('Login no Tecnicon não terminou em 30 s');
+    const ini = Date.now();
+    const e2 = await t.osAbertas().catch((x) => x);
+    expect(e2.message).toBe(e.message);
+    expect(Date.now() - ini).toBeLessThan(500);
+    await t.encerrar();
+  }, 60_000);
+
+  it('erro visível: ErroLoginTecnicon', async () => {
+    const t = new PlaywrightTecnicon(cfg('recusa'));
+    expect(await t.osAbertas().catch((x) => x)).toBeInstanceOf(ErroLoginTecnicon);
+    await t.encerrar();
+  }, 60_000);
+});
+
+describe('limpar()', () => {
+  it('apaga usuário e senha sem diferenciar maiúsculas e com caracteres especiais', () => {
+    expect(limpar('Olá ROBO.K3 e Robo.k3 e roboXk3 e A+b(c', ['robo.k3', 'a+b(c'])).toBe('Olá *** e *** e roboXk3 e ***');
   });
 });
 
@@ -77,6 +126,25 @@ describe('sondar()', () => {
       expect(c).not.toContain(USUARIO_TESTE);
     }
     expect(readFileSync(path.join(saida, 'relatorio.md'), 'utf8')).toContain('## ensaio-criar-os — OK');
+  }, 60_000);
+
+  it('ensaios: encerra a sessão após cada passo de ensaio e anota a máquina lida', async () => {
+    const saida = tmp();
+    const spy = vi.spyOn(PlaywrightTecnicon.prototype, 'encerrar');
+    try {
+      const { resultados } = await sondar({ passos: ['ensaio-criar-os', 'ensaio-criar-os'], saida, ensaio: true, dadosEnsaio: { maquina: 206 }, env: env() });
+      expect(resultados.every((r) => r.ok)).toBe(true);
+      expect(spy.mock.calls.length).toBeGreaterThanOrEqual(3); // após cada ensaio + final
+    } finally { spy.mockRestore(); }
+    expect(readFileSync(path.join(saida, 'relatorio.md'), 'utf8')).toContain('máquina lida no formulário: PLATAFORMA TESTE 16');
+  }, 90_000);
+
+  it('falha não reconhecida no login/menu: aborta tudo, registra e não segue', async () => {
+    const saida = tmp();
+    const { resultados } = await sondar({ passos: ['os-abertas', '175'], saida, env: env({ TECNICON_URL: 'file:///nao/existe/tecnicon.html' }) });
+    expect(resultados).toHaveLength(1);
+    expect(resultados[0]).toMatchObject({ passo: 'login', ok: false });
+    expect(readFileSync(path.join(saida, 'relatorio.md'), 'utf8')).toContain('## login e menu — falhou');
   }, 60_000);
 
   it('recusa ensaio com TECNICON_ALLOW_WRITES=true e passos de ensaio sem --ensaio', async () => {

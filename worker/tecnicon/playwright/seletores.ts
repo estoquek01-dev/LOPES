@@ -45,7 +45,7 @@ export const CAMPOS = {
 export const BOTOES = {
   incluir: '[title="Incluir"] || text="+"',     // A VALIDAR
   salvar: '[title="Salvar"] || text="✓"',       // A VALIDAR
-  fechar: '[title="Fechar"] || text="X"',       // A VALIDAR
+  fechar: '[title="Fechar"] || text="X"',       // A VALIDAR: remover o fallback text="X" depois da sondagem
   opcoes: 'text=Opções',
   produtos: 'text=Produtos',
   acoes: 'text=Ações',

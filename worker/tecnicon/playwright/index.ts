@@ -7,7 +7,7 @@ import {
   type DadosConsumoInterno, type DadosNovaOS, type ItemProduto, type OSTecnicon, type ProdutoOS, type TecniconAdapter,
 } from '../adapter';
 import { numBR } from '../../../src/lib/tecnicon/numero';
-import { aceitarDialogos, alvo, campoPorRotulo, lerTextoRelatorio, preencherConferindo } from './campos';
+import { aceitarDialogos, alvo, DIALOGOS_PERMITIDOS, campoPorRotulo, lerTextoRelatorio, preencherConferindo } from './campos';
 import { BOTOES, CAMPOS, EMPRESA, LOCAL_LOGIN, LOGIN, MENU, RELATORIO } from './seletores';
 
 export interface ConfigTecnicon {
@@ -16,6 +16,8 @@ export interface ConfigTecnicon {
   ensaio?: boolean;
   /** Chamado nos pontos de interesse de cada tela (sondagem). Falha aqui nunca derruba o fluxo. */
   capturar?: (nome: string, page: Page) => Promise<void>;
+  /** Tempo máximo para o login terminar (padrão 30 s). */
+  loginTimeoutMs?: number;
 }
 
 const brData = (iso: string) => iso.split('-').reverse().join('/');
@@ -24,6 +26,10 @@ export class PlaywrightTecnicon implements TecniconAdapter {
   private browser: Browser | null = null;
   private page: Page | null = null;
   private dialogos: string[] = [];
+  /** Falha de login nesta instância: não tenta de novo (cada tentativa pode contar para bloquear o usuário). */
+  private falhaLogin: Error | null = null;
+  /** Nome da máquina lido no formulário de OS (ensaio de criar OS), para o relatório da sondagem. */
+  maquinaLida: string | null = null;
 
   constructor(private cfg: ConfigTecnicon) {
     if (!cfg.usuario || !cfg.senha) throw new ErroTecnicon('Credenciais do Tecnicon não configuradas (TECNICON_USUARIO/TECNICON_SENHA).');
@@ -56,14 +62,18 @@ export class PlaywrightTecnicon implements TecniconAdapter {
 
   // ---------- sessão ----------
   private async pagina(): Promise<Page> {
+    if (this.falhaLogin) throw this.falhaLogin;
     if (this.page && !this.page.isClosed()) {
       if (await this.page.locator(LOGIN.sessaoExpirada).count()) await this.login();
       return this.page;
     }
     this.browser ??= await chromium.launch({ headless: true });
     this.page = await this.browser.newPage();
-    aceitarDialogos(this.page, this.dialogos);
+    // Em ensaio ou com escrita desligada nenhum diálogo é aceito (ex.: "Deseja atualizar o estoque?" gravaria).
+    const aceitar = this.cfg.permitirEscrita && !this.cfg.ensaio ? DIALOGOS_PERMITIDOS : [];
+    aceitarDialogos(this.page, this.dialogos, aceitar);
     try { await this.login(); } catch (e) {
+      this.falhaLogin = e instanceof Error ? e : new ErroTecnicon(String(e));
       // sem sessão válida: a próxima chamada recomeça do zero em vez de usar uma página sem login
       await this.page.close().catch(() => {});
       this.page = null;
@@ -80,14 +90,22 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     await senha.fill(this.cfg.senha);
     await alvo(p, LOGIN.entrar).first().click();
     const empresa = p.locator(LOGIN.empresa).first();
-    const entrou = (ms: number) => empresa.waitFor({ state: 'visible', timeout: ms }).then(() => true, () => false);
-    const recusado = async () => (await p.locator(LOGIN.erro).count()) > 0 || (await senha.isVisible().catch(() => false));
+    const limite = Date.now() + (this.cfg.loginTimeoutMs ?? 30_000);
+    const entrou = (ms: number) => empresa.waitFor({ state: 'visible', timeout: Math.max(1, Math.min(ms, limite - Date.now())) }).then(() => true, () => false);
+    // só mensagens visíveis contam (a página pode ter o texto de erro escondido no HTML)
+    const erroVisivel = async () => (await p.locator(LOGIN.erro).filter({ visible: true }).count()) > 0;
     if (!(await entrou(5000))) {
       // mensagem de erro de login: não tentar de novo (cada tentativa conta para bloquear o usuário)
-      if ((await p.locator(LOGIN.erro).count()) > 0) throw new ErroLoginTecnicon();
+      if (await erroVisivel()) throw new ErroLoginTecnicon();
       // campo de senha cinza/carregando: clicar Entrar de novo (uma vez) — §7.1
       if (await senha.isVisible().catch(() => false)) await alvo(p, LOGIN.entrar).first().click();
-      if (!(await entrou(8000)) && await recusado()) throw new ErroLoginTecnicon();
+      let ok = false;
+      while (!ok && Date.now() < limite) {
+        ok = await entrou(1000);
+        if (!ok && await erroVisivel()) throw new ErroLoginTecnicon();
+      }
+      // Tecnicon lento: erro comum, NÃO é senha recusada (não pausa o worker)
+      if (!ok) throw new ErroTecnicon('Login no Tecnicon não terminou em 30 s');
     }
     await empresa.click({ timeout: 30_000 });
     await p.locator(LOGIN.local).first().click({ timeout: 30_000 });
@@ -216,6 +234,7 @@ export class PlaywrightTecnicon implements TecniconAdapter {
       throw new ErroTecnicon('Campo "Máquina" não encontrado na tela de OS; não dá para conferir o nome');
     }
     const nome = (await nomeCampo.inputValue()).trim();
+    this.maquinaLida = nome || null;
     if (!nome) throw new ErroTecnicon(`Campo "Máquina" ficou vazio para o código ${d.cmaq}; não dá para conferir o nome`);
     if (d.maquinaNome && !nome.toUpperCase().includes(d.maquinaNome.toUpperCase().slice(0, 10))) throw new ErroTecnicon(`Máquina ${d.cmaq} no Tecnicon é "${nome}"`);
     await this.campo(CAMPOS.cr, d.cr);                 // CR vem pré-preenchido (ex. 40): limpar e conferir
@@ -264,6 +283,8 @@ export class PlaywrightTecnicon implements TecniconAdapter {
     await this.campo(CAMPOS.ciof, d.ciof);
     await this.campo(CAMPOS.cr, d.cr);
     await this.campo(CAMPOS.observacao, d.obs);
+    // Itens só existem depois de gravar o cabeçalho: o ensaio para aqui.
+    if (this.cfg.ensaio) return this.fimDoEnsaio(p, 'consumo-interno-cabecalho');
     await this.gravar(p, 'salvar');
     await alvo(p, BOTOES.itensConsumo).first().click();
     await alvo(p, BOTOES.incluir).first().click();
